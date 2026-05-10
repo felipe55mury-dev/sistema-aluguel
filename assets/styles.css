@@ -1,0 +1,14 @@
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.nav-item.active { background-color: #1e40af; color: white; }
+.nav-item:hover:not(.active) { background-color: #e0e7ff; }
+.tab-btn.active { border-bottom: 2px solid #1e40af; color: #1e40af; font-weight: 600; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.modal-bg { background: rgba(0,0,0,0.5); }
+.scrollbar-thin::-webkit-scrollbar { width: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.step-pill { background: #f1f5f9; color: #64748b; border-radius: 999px; transition: all 0.2s; }
+.step-pill.active { background: #1e40af; color: white; }
+.step-pill.done { background: #16a34a; color: white; }
+.item-card { transition: all 0.15s; cursor: pointer; }
+.item-card:hover { border-color: #1e40af; background: #eff6ff; }
+.item-card.indisponivel { opacity: 0.5; cursor: not-allowed; background: #f8fafc; }

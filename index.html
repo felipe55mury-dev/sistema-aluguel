@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Aluguel de Roupas — Protótipo v0.1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<link rel="stylesheet" href="assets/styles.css?v=5">
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="w-64 bg-white border-r border-slate-200 flex flex-col">
+    <div class="p-5 border-b border-slate-200">
+      <h1 class="text-lg font-bold text-blue-900">Aluguel de Roupas</h1>
+      <p class="text-xs text-slate-500 mt-1">Sistema de Gestão · v0.1</p>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto scrollbar-thin">
+      <button onclick="showScreen('dashboard')" class="nav-item active w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📊</span><span>Dashboard</span>
+      </button>
+
+      <p class="text-xs uppercase font-semibold text-slate-400 mt-3 mb-1 px-2">Operacional</p>
+      <button onclick="showScreen('recepcao')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>🔔</span><span>Recepção / Fila</span>
+        <span id="badge-fila" class="ml-auto badge bg-amber-100 text-amber-800 hidden">0</span>
+      </button>
+      <button onclick="showScreen('alugueis')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📋</span><span>Aluguéis / Contratos</span>
+      </button>
+      <button onclick="showScreen('entregas')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>🚪</span><span>Entregas &amp; Devoluções</span>
+        <span id="badge-entregas" class="ml-auto badge bg-blue-100 text-blue-800 hidden">0</span>
+      </button>
+      <button onclick="abrirEntregasFiltrado('entregas')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2 pl-6">
+        <span>📤</span><span>Só Entregas</span>
+      </button>
+      <button onclick="abrirEntregasFiltrado('devolucoes')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2 pl-6">
+        <span>📥</span><span>Só Devoluções</span>
+      </button>
+      <button onclick="showScreen('caixa-pagto')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>💵</span><span>Caixa · Pagamentos</span>
+        <span id="badge-caixa-pagto" class="ml-auto badge bg-amber-100 text-amber-800 hidden">0</span>
+      </button>
+      <button onclick="showScreen('eventos')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>💍</span><span>Eventos · Listas</span>
+      </button>
+      <button onclick="showScreen('provas')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>👗</span><span>Provas da semana</span>
+        <span id="badge-provas" class="ml-auto badge bg-amber-100 text-amber-800 hidden">0</span>
+      </button>
+      <button onclick="showScreen('separacao')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>✂️</span><span>Separação / Costura</span>
+      </button>
+
+      <p class="text-xs uppercase font-semibold text-slate-400 mt-3 mb-1 px-2">Catálogo</p>
+      <button onclick="showScreen('trajes')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>👗</span><span>Trajes / Estoque</span>
+      </button>
+      <button onclick="showScreen('historico')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📜</span><span>Histórico de Produto</span>
+      </button>
+
+      <p class="text-xs uppercase font-semibold text-slate-400 mt-3 mb-1 px-2">Financeiro</p>
+      <button onclick="showScreen('financeiro')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>💰</span><span>DRE</span>
+      </button>
+      <button onclick="showScreen('caixa')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📒</span><span>Fluxo de Caixa</span>
+      </button>
+      <button onclick="showScreen('comissoes')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>💼</span><span>Comissões</span>
+      </button>
+
+      <p class="text-xs uppercase font-semibold text-slate-400 mt-3 mb-1 px-2">Pesquisas</p>
+      <button onclick="showScreen('pesquisa')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📝</span><span>Pós-devolução (modelo)</span>
+      </button>
+      <button onclick="showScreen('pesquisas-relatorio')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📨</span><span>Envios &amp; Relatório</span>
+        <span id="badge-pesq-side" class="ml-auto badge bg-pink-100 text-pink-800 hidden">0</span>
+      </button>
+
+      <p class="text-xs uppercase font-semibold text-slate-400 mt-3 mb-1 px-2">Configurações</p>
+      <button onclick="showScreen('vendedores')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>👤</span><span>Vendedores</span>
+      </button>
+      <button onclick="showScreen('categorias')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>📂</span><span>Categorias</span>
+      </button>
+      <button onclick="showScreen('inter-config')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>🏦</span><span>Banco Inter</span>
+      </button>
+      <button onclick="showScreen('auditoria')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>🔍</span><span>Auditoria / Logs</span>
+      </button>
+      <button onclick="showScreen('juridico')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>⚖️</span><span>Cláusulas / Jurídico</span>
+      </button>
+      <button onclick="showScreen('pendencias')" class="nav-item w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2">
+        <span>⏳</span><span>Pendências</span>
+      </button>
+    </nav>
+    <div class="p-3 border-t border-slate-200 text-xs text-slate-500">
+      <p>Felipe · Administrador</p>
+      <p class="mt-1">Dados salvos no navegador (localStorage)</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="flex-1 overflow-y-auto">
+
+    <!-- ===== RECEPÇÃO / FILA ===== -->
+    <section id="screen-recepcao" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Recepção / Pré-cadastro</h2>
+          <p class="text-sm text-slate-500">Cadastre clientes na chegada à loja e gerencie a fila de atendimento</p>
+        </div>
+        <button onclick="openModalPreCad()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">
+          + Novo Pré-cadastro
+        </button>
+      </div>
+
+      <!-- Cards de status -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg p-4 border-l-4 border-amber-500 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Aguardando</p>
+          <p class="text-3xl font-bold text-amber-600 mt-1" id="rec-card-aguardando">0</p>
+          <p class="text-xs text-slate-500 mt-2">Na fila para atendimento</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-blue-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Em Atendimento</p>
+          <p class="text-3xl font-bold text-blue-700 mt-1" id="rec-card-atendendo">0</p>
+          <p class="text-xs text-slate-500 mt-2">Sendo atendidos agora</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-green-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Fecharam Hoje</p>
+          <p class="text-3xl font-bold text-green-700 mt-1" id="rec-card-fechou">0</p>
+          <p class="text-xs text-slate-500 mt-2">Viraram contrato</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-slate-400 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Não Fecharam Hoje</p>
+          <p class="text-3xl font-bold text-slate-600 mt-1" id="rec-card-nao-fechou">0</p>
+          <p class="text-xs text-slate-500 mt-2">Com motivo registrado</p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 mb-4 flex gap-1">
+        <button onclick="showRecTab('fila')" class="rec-tab tab-btn active px-4 py-2 text-sm">🔔 Fila ativa</button>
+        <button onclick="showRecTab('historico')" class="rec-tab tab-btn px-4 py-2 text-sm">📋 Histórico de pré-cadastros</button>
+        <button onclick="showRecTab('motivos')" class="rec-tab tab-btn px-4 py-2 text-sm">⚙️ Motivos parametrizáveis</button>
+        <button onclick="showRecTab('pesquisas')" class="rec-tab tab-btn px-4 py-2 text-sm">📨 Pesquisas pendentes <span id="badge-pesquisas" class="badge bg-pink-100 text-pink-800 ml-1 hidden">0</span></button>
+      </div>
+
+      <!-- Tab: Fila ativa -->
+      <div id="rec-tab-fila" class="rec-tab-content">
+        <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Código</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Tipo de Traje</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Data Evento</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Canal</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Esperando</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Status</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-fila"></tbody>
+          </table>
+          <div id="empty-fila" class="hidden p-8 text-center text-slate-500">
+            Nenhum cliente na fila. Clique em "+ Novo Pré-cadastro" quando alguém chegar à loja.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Histórico -->
+      <div id="rec-tab-historico" class="rec-tab-content hidden">
+        <div class="bg-white rounded-lg p-3 mb-3 border border-slate-200 flex gap-3 items-center flex-wrap">
+          <input type="text" id="rec-busca" oninput="renderRecHistorico()" placeholder="🔍 Código, nome ou WhatsApp..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded px-3 py-2">
+          <select id="rec-filter-status" onchange="renderRecHistorico()" class="text-sm border border-slate-300 rounded px-3 py-2">
+            <option value="">Todos os status</option>
+            <option>Aguardando</option>
+            <option>Em atendimento</option>
+            <option>Fechou contrato</option>
+            <option>Não fechou</option>
+            <option>Cancelado</option>
+          </select>
+        </div>
+        <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Código</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Tipo Traje</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Canal</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Criado em</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Status</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rec-historico"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Pesquisas pendentes -->
+      <div id="rec-tab-pesquisas" class="rec-tab-content hidden">
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded mb-3 text-sm text-blue-900">
+          💡 Lista de clientes elegíveis para envio da pesquisa de satisfação. Clique em <strong>📨 Enviar</strong> para abrir o WhatsApp Web com a mensagem pronta. Após enviar, marque como "Enviada".
+        </div>
+        <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Origem</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Motivo / Contrato</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Quando</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Status pesquisa</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pesquisas"></tbody>
+          </table>
+          <div id="empty-pesquisas" class="hidden p-8 text-center text-slate-500">
+            Nenhuma pesquisa pendente. Clientes que não fecharam ou que retiraram o traje aparecerão aqui automaticamente.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Motivos parametrizáveis -->
+      <div id="rec-tab-motivos" class="rec-tab-content hidden">
+        <div class="bg-white rounded-lg p-5 border border-slate-200 max-w-2xl">
+          <h3 class="font-semibold text-slate-800 mb-3">Motivos de Não Fechamento</h3>
+          <p class="text-xs text-slate-500 mb-4">Lista parametrizável usada quando o atendimento não resulta em contrato.</p>
+          <div id="motivos-list" class="space-y-2 mb-4"></div>
+          <div class="flex gap-2 pt-3 border-t border-slate-200">
+            <input type="text" id="motivo-novo" placeholder="Adicionar novo motivo..." class="flex-1 text-sm border border-slate-300 rounded px-3 py-2">
+            <button onclick="addMotivo()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm">+ Adicionar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NOVO ALUGUEL ===== -->
+    <section id="screen-novo-aluguel" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Novo Aluguel</h2>
+          <p class="text-sm text-slate-500">Ficha de aluguel · Contrato <span id="contrato-num" class="font-mono font-semibold text-blue-700">#0000</span></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="abrirNaoAlugou()" class="px-4 py-2 text-sm border-2 border-red-300 text-red-700 rounded hover:bg-red-50 font-semibold">🚫 Não alugou</button>
+          <button onclick="cancelNovoAluguel()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- Banner cliente existente -->
+      <div id="cliente-existente-banner" class="hidden bg-purple-50 border-l-4 border-purple-500 p-3 rounded-r-lg mb-4">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">⭐</span>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-purple-900 text-sm">Cliente já cadastrado: <span id="cli-ex-nome"></span></p>
+            <p class="text-xs text-purple-700" id="cli-ex-info"></p>
+            <div id="cli-ex-aniversario" class="hidden mt-1 text-xs"></div>
+            <div id="cli-ex-locacoes" class="hidden mt-2 bg-white border border-purple-200 rounded p-2"></div>
+          </div>
+          <span class="badge bg-purple-200 text-purple-900">Recorrente</span>
+        </div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="flex items-center mb-6 bg-white p-3 rounded-lg border border-slate-200">
+        <div id="step-1" class="step-pill active flex-1 text-center text-xs font-semibold py-1">1. Cliente</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="step-2" class="step-pill flex-1 text-center text-xs font-semibold py-1">2. Evento</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="step-3" class="step-pill flex-1 text-center text-xs font-semibold py-1">3. Itens</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="step-4" class="step-pill flex-1 text-center text-xs font-semibold py-1">4. Dados pessoais</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="step-5" class="step-pill flex-1 text-center text-xs font-semibold py-1">5. Pagamento</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="step-6" class="step-pill flex-1 text-center text-xs font-semibold py-1">6. Confirmação</div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <!-- Coluna principal (3/3) -->
+        <div class="lg:col-span-2">
+
+          <!-- PASSO 1: CLIENTE -->
+          <div id="passo-1" class="passo bg-white rounded-lg p-5 border border-slate-200">
+            <h3 class="font-semibold text-slate-800 mb-4">👤 Dados do Cliente</h3>
+            <div class="mb-4">
+              <label class="text-xs font-semibold text-slate-700">Buscar cliente existente</label>
+              <input type="text" id="cli-busca" oninput="searchClientes()" placeholder="🔍 Nome ou WhatsApp..." class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              <div id="cli-resultados" class="mt-1 max-h-40 overflow-y-auto"></div>
+            </div>
+            <div class="border-t border-slate-200 pt-4">
+              <p class="text-xs text-slate-500 mb-3">Ou cadastre um novo cliente:</p>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2">
+                  <label class="text-xs font-semibold text-slate-700">Nome completo *</label>
+                  <input type="text" id="cli-nome" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-slate-700">CPF</label>
+                  <input type="text" id="cli-cpf" placeholder="000.000.000-00" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-slate-700">WhatsApp *</label>
+                  <input type="text" id="cli-whats" oninput="checarClienteAoDigitar()" placeholder="(00) 00000-0000" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                </div>
+                <div class="col-span-2">
+                  <label class="text-xs font-semibold text-slate-700">Canal de origem</label>
+                  <select id="cli-canal" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                    <option>Instagram</option><option>Google</option><option>Indicação dos noivos</option>
+                    <option>Já era cliente</option><option>Nosso site</option><option>Outros</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end mt-4">
+              <button onclick="tentarAvancarPasso2()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded text-sm font-semibold">Próximo →</button>
+            </div>
+          </div>
+
+          <!-- PASSO 2: EVENTO -->
+          <div id="passo-2" class="passo bg-white rounded-lg p-5 border border-slate-200 hidden">
+            <h3 class="font-semibold text-slate-800 mb-4">🎉 Dados do Evento</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Tipo de evento *</label>
+                <select id="ev-tipo" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                  <option>Casamento</option><option>Formatura</option><option>Festa / Aniversário</option>
+                  <option>Debutante</option><option>Outro</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Data do evento *</label>
+                <input type="date" id="ev-data" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+              <div class="col-span-2">
+                <label class="text-xs font-semibold text-slate-700">Evento vinculado (casamento já cadastrado)</label>
+                <select id="ev-vinculado" onchange="aplicarDescontoEvento()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2"></select>
+                <p id="desc-ev-msg" class="text-xs text-green-700 mt-1 hidden">✓ Desconto de 5% aplicado automaticamente</p>
+              </div>
+              <div class="col-span-2">
+                <label class="text-xs font-semibold text-slate-700">Vendedor responsável *</label>
+                <select id="ev-vendedor" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                  <option>Felipe (Admin)</option>
+                  <option>Ana Paula</option>
+                  <option>Bruno Silva</option>
+                  <option>Carla Mendes</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex justify-between mt-4">
+              <button onclick="goPasso(1)" class="px-5 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">← Voltar</button>
+              <button onclick="tentarAvancarPasso3()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded text-sm font-semibold">Próximo →</button>
+            </div>
+          </div>
+
+          <!-- PASSO 3: ITENS -->
+          <div id="passo-3" class="passo bg-white rounded-lg p-5 border border-slate-200 hidden">
+            <h3 class="font-semibold text-slate-800 mb-4">👗 Itens do Aluguel</h3>
+
+            <div class="bg-slate-50 p-3 rounded-lg mb-3">
+              <div class="flex flex-wrap gap-2 items-center mb-2">
+                <input type="text" id="item-busca" oninput="renderItensDisponiveis()" placeholder="🔍 Buscar traje..." class="flex-1 min-w-[180px] text-sm border border-slate-300 rounded px-2 py-1.5">
+                <select id="item-cat-filtro" onchange="renderItensDisponiveis()" class="text-sm border border-slate-300 rounded px-2 py-1.5">
+                  <option value="">Todas as categorias</option>
+                </select>
+              </div>
+              <div id="itens-disponiveis" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-60 overflow-y-auto"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg">
+              <div class="p-3 border-b border-slate-200 bg-slate-50">
+                <h4 class="font-semibold text-sm text-slate-800">Itens adicionados ao contrato</h4>
+              </div>
+              <div id="itens-selecionados" class="divide-y divide-slate-100"></div>
+              <div class="p-3 border-t border-slate-200 bg-slate-50 flex justify-between items-center">
+                <span class="text-sm text-slate-600">Subtotal:</span>
+                <span class="font-bold text-lg text-slate-800" id="itens-subtotal">R$ 0,00</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between mt-4">
+              <button onclick="goPasso(2)" class="px-5 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">← Voltar</button>
+              <button onclick="tentarAvancarPasso4()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded text-sm font-semibold">Próximo →</button>
+            </div>
+          </div>
+
+          <!-- PASSO 4: DADOS PESSOAIS -->
+          <div id="passo-4" class="passo bg-white rounded-lg p-5 border border-slate-200 hidden">
+            <h3 class="font-semibold text-slate-800 mb-1">📍 Dados Pessoais Complementares</h3>
+            <p class="text-xs text-slate-500 mb-4">Endereço completo + data de aniversário (importantes para contrato e marketing)</p>
+
+            <div id="dp-auto-preenchido" class="hidden bg-green-50 border-l-4 border-green-500 p-3 rounded-r mb-4">
+              <p class="text-sm font-semibold text-green-900">✓ Dados auto-preenchidos do cadastro do cliente</p>
+              <p class="text-xs text-green-800">Confira com o cliente e atualize se houver alteração (mudou de endereço, etc.).</p>
+            </div>
+
+            <!-- CEP -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+              <label class="text-xs font-semibold text-slate-700">CEP * <span class="text-blue-700 font-normal">(digite e o sistema preenche o endereço automaticamente)</span></label>
+              <div class="flex gap-2 mt-1">
+                <input type="text" id="dp-cep" oninput="onChangeCEP(event)" maxlength="9" placeholder="00000-000" class="flex-1 text-sm border border-slate-300 rounded p-2">
+                <button onclick="buscarCEPManual()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">🔍 Buscar</button>
+              </div>
+              <p id="dp-cep-status" class="text-xs mt-1 hidden"></p>
+            </div>
+
+            <div class="grid grid-cols-12 gap-3">
+              <div class="col-span-3">
+                <label class="text-xs font-semibold text-slate-700">Tipo *</label>
+                <select id="dp-tipo-log" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                  <option>Rua</option><option>Avenida</option><option>Travessa</option>
+                  <option>Estrada</option><option>Rodovia</option><option>Alameda</option>
+                  <option>Praça</option><option>Largo</option>
+                </select>
+              </div>
+              <div class="col-span-9">
+                <label class="text-xs font-semibold text-slate-700">Logradouro *</label>
+                <input type="text" id="dp-logradouro" placeholder="Nome da rua/avenida..." class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+              <div class="col-span-3">
+                <label class="text-xs font-semibold text-slate-700">Número *</label>
+                <input type="text" id="dp-numero" placeholder="123" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+              <div class="col-span-9">
+                <label class="text-xs font-semibold text-slate-700">Complemento</label>
+                <input type="text" id="dp-complemento" placeholder="Apto, casa, fundos..." class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+              <div class="col-span-6">
+                <label class="text-xs font-semibold text-slate-700">Bairro *</label>
+                <input type="text" id="dp-bairro" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+              <div class="col-span-4">
+                <label class="text-xs font-semibold text-slate-700">Cidade *</label>
+                <input type="text" id="dp-cidade" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+              <div class="col-span-2">
+                <label class="text-xs font-semibold text-slate-700">UF *</label>
+                <input type="text" id="dp-uf" maxlength="2" placeholder="MG" class="w-full mt-1 text-sm border border-slate-300 rounded p-2 uppercase">
+              </div>
+              <div class="col-span-12">
+                <label class="text-xs font-semibold text-slate-700">Data de aniversário *</label>
+                <input type="date" id="dp-aniversario" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded p-3 mt-4 text-xs text-amber-900">
+              💡 Os dados pessoais são salvos no cadastro do cliente. Quando ele voltar para um próximo aluguel, o sistema preenche automaticamente.
+            </div>
+
+            <div class="flex justify-between mt-4">
+              <button onclick="goPasso(3)" class="px-5 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">← Voltar</button>
+              <button onclick="tentarAvancarPasso5()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded text-sm font-semibold">Próximo →</button>
+            </div>
+          </div>
+
+          <!-- PASSO 5: DATAS E PAGAMENTO -->
+          <div id="passo-5" class="passo bg-white rounded-lg p-5 border border-slate-200 hidden">
+            <h3 class="font-semibold text-slate-800 mb-4">📅 Datas e Pagamento</h3>
+
+            <!-- BLOCO: Datas -->
+            <div class="border border-slate-200 rounded-lg p-4 mb-4">
+              <h4 class="text-sm font-semibold text-slate-700 mb-3">Data e horário da retirada</h4>
+              <p class="text-xs text-slate-500 mb-2">Sextas-feiras em destaque (data padrão de retirada). Clique numa para selecionar.</p>
+              <div id="proximas-sextas" class="flex flex-wrap gap-2 mb-3"></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-semibold text-slate-700">Outra data:</label>
+                  <input type="date" id="pg-retirada" oninput="onChangeRetirada()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-slate-700">Horário da retirada *</label>
+                  <select id="pg-retirada-hora" onchange="onChangeRetirada()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                    <option value="">— Selecione —</option>
+                    <option>09:00</option><option>10:00</option><option>11:00</option>
+                    <option>12:00</option><option>13:00</option><option>14:00</option>
+                    <option>15:00</option><option>16:00</option><option>17:00</option>
+                    <option>18:00</option><option>19:00</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-200">
+                <div>
+                  <label class="text-xs font-semibold text-slate-700">Data de devolução <span class="text-slate-400 font-normal">(padrão: segunda)</span></label>
+                  <input type="date" id="pg-devolucao" oninput="onChangeDevolucao()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-slate-700">Horário da devolução <span class="text-slate-400 font-normal">(padrão: 14h)</span></label>
+                  <select id="pg-devolucao-hora" onchange="onChangeDevolucao()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                    <option>14:00</option><option>15:00</option><option>16:00</option>
+                    <option>17:00</option><option>18:00</option><option>19:00</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCO: Confirmação grande da data -->
+            <div id="pg-data-destaque" class="border-2 border-amber-400 bg-amber-50 rounded-lg p-5 mb-4 hidden">
+              <p class="text-xs uppercase font-semibold text-amber-700 tracking-wide mb-1">⚠️ Confira com o cliente</p>
+              <div class="text-center py-2">
+                <p class="text-xs text-slate-600">A retirada será em:</p>
+                <p class="text-3xl font-bold text-amber-900" id="pg-data-grande"></p>
+                <p class="text-xl font-bold text-amber-900 mt-1" id="pg-hora-grande"></p>
+                <p class="text-sm text-slate-600 mt-2">Devolução: <strong id="pg-devolucao-grande"></strong></p>
+              </div>
+              <label class="flex items-start gap-2 mt-3 p-3 bg-white border border-amber-300 rounded cursor-pointer">
+                <input type="checkbox" id="pg-confirma-data" onchange="recalcPagamento()" class="mt-1">
+                <span class="text-sm font-semibold text-slate-800">Confirmei a data e hora da retirada com o cliente em voz alta</span>
+              </label>
+            </div>
+
+            <!-- BLOCO: Valores -->
+            <div class="bg-slate-50 p-4 rounded-lg mb-4">
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="text-slate-600">Subtotal:</div><div class="text-right font-mono" id="pg-subtotal">R$ 0,00</div>
+                <div class="text-slate-600">Desconto evento:</div><div class="text-right font-mono text-green-700" id="pg-desc-ev">- R$ 0,00</div>
+                <div class="text-slate-600">Desconto manual (R$):</div>
+                <div class="text-right">
+                  <input type="number" id="pg-desc-manual" oninput="recalcPagamento()" step="0.01" placeholder="0,00" class="text-sm border border-slate-300 rounded px-2 py-1 w-28 text-right">
+                </div>
+                <div class="text-slate-600 font-semibold">Total:</div><div class="text-right font-bold text-lg text-blue-700" id="pg-total">R$ 0,00</div>
+              </div>
+            </div>
+
+            <!-- BLOCO: Pagamento -->
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Forma de pagamento (entrada)</label>
+                <select id="pg-forma" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                  <option>Dinheiro</option><option>PIX</option><option>Débito</option>
+                  <option>Crédito 1x</option><option>Crédito 2x</option><option>Crédito 3x</option>
+                  <option>Crédito 4x</option><option>Crédito 6x</option><option>Crédito 12x</option>
+                  <option>Boleto (geração manual · integração Inter pendente)</option>
+                  <option>Misto</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Valor da entrada (R$)</label>
+                <input type="number" id="pg-entrada" oninput="recalcPagamento()" step="0.01" placeholder="0,00" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+              </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded p-3 flex justify-between text-sm">
+              <span class="font-semibold text-amber-900">Saldo na retirada:</span>
+              <span class="font-bold font-mono text-amber-900" id="pg-saldo">R$ 0,00</span>
+            </div>
+
+            <div class="flex justify-between mt-4">
+              <button onclick="goPasso(4)" class="px-5 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">← Voltar</button>
+              <button onclick="tentarAvancarPasso6()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded text-sm font-semibold">Revisar →</button>
+            </div>
+          </div>
+
+          <!-- PASSO 6: CONFIRMAÇÃO -->
+          <div id="passo-6" class="passo bg-white rounded-lg p-5 border border-slate-200 hidden">
+            <h3 class="font-semibold text-slate-800 mb-4">✅ Confirmação</h3>
+            <div id="modo-edicao-aviso" class="hidden bg-amber-50 border-l-4 border-amber-500 p-3 mb-3 rounded-r">
+              <p class="text-sm font-semibold text-amber-900">✏️ MODO EDIÇÃO</p>
+              <p class="text-xs text-amber-800">Você está editando o contrato <span id="modo-edicao-num"></span>. Ao confirmar, o contrato existente será atualizado (não será criado um novo).</p>
+            </div>
+            <div id="resumo-aluguel" class="text-sm space-y-3"></div>
+            <div class="bg-blue-50 border border-blue-200 rounded p-3 mt-4 text-sm text-blue-900">
+              💡 Ao salvar: o contrato fica com status <strong>"Aguardando pagamento"</strong> e os trajes são <strong>reservados</strong>. O cliente segue para o caixa, que processa o pagamento, gera o contrato impresso e envia via WhatsApp.
+            </div>
+            <div class="flex justify-between mt-4">
+              <button onclick="goPasso(5)" class="px-5 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">← Voltar</button>
+              <button id="btn-salvar-contrato" onclick="confirmarAluguel()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded text-sm font-semibold">💾 Salvar Contrato → Caixa</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Coluna lateral: Resumo -->
+        <div class="lg:col-span-1">
+          <div class="bg-white rounded-lg p-4 border border-slate-200 sticky top-4">
+            <h4 class="font-semibold text-slate-800 mb-3 text-sm">📋 Resumo do contrato</h4>
+            <div class="text-xs space-y-2" id="sidebar-resumo">
+              <p class="text-slate-400 italic">Preencha os passos ao lado.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== SEPARAÇÃO / COSTURA ===== -->
+    <section id="screen-separacao" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Separação para Costura</h2>
+          <p class="text-sm text-slate-500">Lista de trajes a separar nos próximos dias para ajustes antes do evento</p>
+        </div>
+        <button onclick="window.print()" class="border border-slate-300 px-4 py-2 rounded text-sm hover:bg-slate-50">🖨️ Imprimir checklist</button>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 p-3 rounded mb-4 text-sm text-blue-900 flex flex-wrap items-center gap-3">
+        <strong>Janela:</strong>
+        <input type="number" id="sep-dias" value="7" min="1" max="30" class="w-16 text-sm border border-blue-300 rounded px-2 py-1" oninput="renderSeparacao()">
+        <span>dias à frente · </span>
+        <strong>Status do traje:</strong>
+        <span class="badge bg-green-100 text-green-800">🏠 Na loja</span>
+        <span class="badge bg-amber-100 text-amber-800">🚪 Em uso (precisa voltar)</span>
+        <span class="badge bg-red-100 text-red-800">⚠️ Em manutenção</span>
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Retirada</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Contrato</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Traje</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Categoria</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Status atual</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Ajustes obrigatórios</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Prova</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-separacao"></tbody>
+        </table>
+        <div id="empty-separacao" class="hidden p-8 text-center text-slate-500">
+          Nenhum traje a preparar nos próximos dias. Aumente a janela ou aguarde novos contratos.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ENTREGAS & DEVOLUÇÕES ===== -->
+    <section id="screen-entregas" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Entregas &amp; Devoluções</h2>
+          <p class="text-sm text-slate-500">Painel operacional: trajes a entregar, a receber e tudo que está pendente de devolução</p>
+        </div>
+      </div>
+
+      <!-- Cards resumo -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        <div class="bg-white rounded-lg p-3 border-l-4 border-blue-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Entregas hoje</p>
+          <p class="text-2xl font-bold text-blue-700 mt-1" id="ed-stat-hoje-entregas">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-3 border-l-4 border-green-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Devoluções hoje</p>
+          <p class="text-2xl font-bold text-green-700 mt-1" id="ed-stat-hoje-devolucoes">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-3 border-l-4 border-amber-500 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Pendentes devolução</p>
+          <p class="text-2xl font-bold text-amber-600 mt-1" id="ed-stat-pendentes">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-3 border-l-4 border-red-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Em atraso</p>
+          <p class="text-2xl font-bold text-red-600 mt-1" id="ed-stat-atrasados">0</p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 mb-4 flex gap-1 flex-wrap">
+        <button onclick="showEdTab('hoje')" class="ed-tab tab-btn active px-4 py-2 text-sm">📅 Hoje</button>
+        <button onclick="showEdTab('pendentes')" class="ed-tab tab-btn px-4 py-2 text-sm">⏳ Pendentes de devolução</button>
+        <button onclick="showEdTab('semana')" class="ed-tab tab-btn px-4 py-2 text-sm">🗓️ Próximos 7 dias</button>
+      </div>
+
+      <!-- Tab: Hoje -->
+      <div id="ed-tab-hoje" class="ed-tab-content">
+        <div class="bg-white rounded-lg p-3 mb-3 border border-slate-200 flex gap-2 items-center">
+          <label class="text-sm text-slate-600">Dia:</label>
+          <input type="date" id="ed-dia" oninput="renderEntregasDevolucoes()" class="text-sm border border-slate-300 rounded px-3 py-2">
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 bg-blue-50 flex items-center justify-between">
+              <h3 class="font-semibold text-slate-800">📤 Entregas (retiradas)</h3>
+              <span id="ed-card-entregas" class="badge bg-blue-200 text-blue-900">0</span>
+            </div>
+            <div id="ed-lista-entregas" class="divide-y divide-slate-100"></div>
+          </div>
+          <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 bg-green-50 flex items-center justify-between">
+              <h3 class="font-semibold text-slate-800">📥 Devoluções (a receber)</h3>
+              <span id="ed-card-devolucoes" class="badge bg-green-200 text-green-900">0</span>
+            </div>
+            <div id="ed-lista-devolucoes" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+        <div id="ed-atrasos-box" class="hidden bg-red-50 border-l-4 border-red-500 p-4 mt-4 rounded-r-lg">
+          <p class="font-semibold text-red-800 mb-2">⚠️ <span id="ed-atrasos-count">0</span> traje(s) com devolução em atraso</p>
+          <div id="ed-lista-atrasos" class="space-y-1 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Pendentes de devolução -->
+      <div id="ed-tab-pendentes" class="ed-tab-content hidden">
+        <div class="bg-amber-50 border border-amber-200 p-3 rounded mb-3 text-sm text-amber-900">
+          💡 <strong>Lista completa</strong> de todos os contratos retirados que ainda não foram devolvidos. Inclui no prazo, próximos e em atraso.
+        </div>
+        <div class="bg-white rounded-lg p-3 mb-3 border border-slate-200 flex gap-3 items-center flex-wrap">
+          <input type="text" id="ed-pend-busca" oninput="renderPendentesDevolucao()" placeholder="🔍 Cliente, contrato, traje..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded px-3 py-2">
+          <select id="ed-pend-status" onchange="renderPendentesDevolucao()" class="text-sm border border-slate-300 rounded px-3 py-2">
+            <option value="">Todos</option>
+            <option value="atrasado">🔴 Atrasados</option>
+            <option value="hoje">🟡 Devolução hoje</option>
+            <option value="proximos">🟢 Próximos dias</option>
+          </select>
+        </div>
+        <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Contrato</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Itens</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Retirada</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Devolução prevista</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Status</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ed-pendentes"></tbody>
+          </table>
+          <div id="empty-ed-pendentes" class="hidden p-8 text-center text-slate-500">
+            Nenhum traje pendente de devolução. ✓ Tudo em dia!
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Semana -->
+      <div id="ed-tab-semana" class="ed-tab-content hidden">
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded mb-3 text-sm text-blue-900">
+          📅 Visão dos <strong>próximos 7 dias</strong> — para planejar separação, lembrar clientes e organizar a operação.
+        </div>
+        <div id="ed-semana-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ===== PROVAS DA SEMANA ===== -->
+    <section id="screen-provas" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Provas da Semana</h2>
+          <p class="text-sm text-slate-500">Contratos com categoria que exige prova obrigatória, agendados na semana do evento</p>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 p-3 rounded mb-4 text-sm text-amber-900">
+        ⚠️ As provas são <strong>geradas automaticamente</strong> para contratos cuja categoria principal exige prova (configurável em <button onclick="showScreen('categorias')" class="underline font-semibold">Categorias</button>). Provas preferenciais: <strong>segunda e terça-feira</strong> da semana do evento. Outras opções: quarta, quinta, sábado anterior.
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-lg p-4 border-l-4 border-blue-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Esta semana</p>
+          <p class="text-3xl font-bold text-blue-700 mt-1" id="prv-card-semana">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-amber-500 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Próxima semana</p>
+          <p class="text-3xl font-bold text-amber-600 mt-1" id="prv-card-prox">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-green-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Lembretes enviados</p>
+          <p class="text-3xl font-bold text-green-700 mt-1" id="prv-card-enviados">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Contrato</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Trajes (categorias com prova)</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Data evento</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Prova sugerida</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Lembrete</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-provas"></tbody>
+        </table>
+        <div id="empty-provas" class="hidden p-8 text-center text-slate-500">
+          Nenhuma prova programada. Quando contratos com categoria que exige prova forem confirmados, eles aparecerão aqui.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EVENTOS · LISTAS ===== -->
+    <section id="screen-eventos" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Eventos · Listas de Padrinhos</h2>
+          <p class="text-sm text-slate-500">Acompanhe quem da lista veio à loja, receita gerada e desconto acumulado para os noivos</p>
+        </div>
+        <button onclick="openModalNovoCasamento()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded text-sm font-semibold">+ Nova Lista</button>
+      </div>
+
+      <div id="eventos-lista" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+      <div id="eventos-empty" class="hidden bg-white rounded-lg p-8 text-center text-slate-500 border border-slate-200">
+        Nenhuma lista cadastrada ainda. Clique em "+ Nova Lista" para começar.
+      </div>
+
+      <div id="evento-detalhe" class="hidden"></div>
+    </section>
+
+    <!-- ===== CAIXA · PAGAMENTOS ===== -->
+    <section id="screen-caixa-pagto" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Caixa</h2>
+          <p class="text-sm text-slate-500">Pagamentos de contratos + abertura, sangria, despesas e fechamento do dia</p>
+        </div>
+      </div>
+
+      <!-- Tabs do caixa -->
+      <div class="border-b border-slate-200 mb-4 flex gap-1">
+        <button onclick="showCxTab('pagamentos')" class="cx-tab tab-btn active px-4 py-2 text-sm">💵 Pagamentos a receber</button>
+        <button onclick="showCxTab('dia')" class="cx-tab tab-btn px-4 py-2 text-sm">📅 Caixa do dia</button>
+      </div>
+
+      <!-- Tab: Pagamentos -->
+      <div id="cx-tab-pagamentos" class="cx-tab-content">
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-lg p-4 border-l-4 border-amber-500 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Aguardando pagto</p>
+          <p class="text-3xl font-bold text-amber-600 mt-1" id="cx-card-pendentes">0</p>
+          <p class="text-xs text-slate-500 mt-2">Contratos a processar</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-green-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Recebido hoje</p>
+          <p class="text-2xl font-bold text-green-700 mt-1" id="cx-card-hoje">R$ 0,00</p>
+          <p class="text-xs text-slate-500 mt-2">Entradas processadas</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-blue-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Total pendente</p>
+          <p class="text-2xl font-bold text-blue-700 mt-1" id="cx-card-pendente">R$ 0,00</p>
+          <p class="text-xs text-slate-500 mt-2">Soma das entradas</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Contrato</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Atendente</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Salvo em</th>
+              <th class="text-right p-3 font-semibold text-slate-700">Total</th>
+              <th class="text-right p-3 font-semibold text-slate-700">Entrada sugerida</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Forma</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-caixa-pagto"></tbody>
+        </table>
+        <div id="empty-caixa-pagto" class="hidden p-8 text-center text-slate-500">
+          Nenhum contrato aguardando pagamento. Quando os atendentes salvarem contratos, eles aparecerão aqui.
+        </div>
+      </div>
+      </div><!-- fim tab pagamentos -->
+
+      <!-- Tab: Caixa do dia -->
+      <div id="cx-tab-dia" class="cx-tab-content hidden">
+        <div class="bg-white rounded-lg p-4 mb-4 border border-slate-200 flex flex-wrap gap-3 items-center">
+          <label class="text-sm font-semibold text-slate-700">Data:</label>
+          <input type="date" id="cd-data" oninput="renderCaixaDia()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <span id="cd-status" class="ml-auto"></span>
+        </div>
+
+        <!-- Cards resumo -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+          <div class="bg-white rounded-lg p-3 border-l-4 border-slate-500"><p class="text-xs text-slate-500 uppercase">Abertura</p><p class="text-xl font-bold text-slate-700 mt-1" id="cd-card-abertura">R$ 0,00</p></div>
+          <div class="bg-white rounded-lg p-3 border-l-4 border-green-600"><p class="text-xs text-slate-500 uppercase">Entradas</p><p class="text-xl font-bold text-green-700 mt-1" id="cd-card-entradas">R$ 0,00</p></div>
+          <div class="bg-white rounded-lg p-3 border-l-4 border-red-600"><p class="text-xs text-slate-500 uppercase">Despesas</p><p class="text-xl font-bold text-red-700 mt-1" id="cd-card-despesas">R$ 0,00</p></div>
+          <div class="bg-white rounded-lg p-3 border-l-4 border-amber-500"><p class="text-xs text-slate-500 uppercase">Sangrias</p><p class="text-xl font-bold text-amber-700 mt-1" id="cd-card-sangrias">R$ 0,00</p></div>
+          <div class="bg-white rounded-lg p-3 border-l-4 border-blue-700"><p class="text-xs text-slate-500 uppercase">Saldo final</p><p class="text-xl font-bold text-blue-700 mt-1" id="cd-card-saldo">R$ 0,00</p></div>
+        </div>
+
+        <!-- Sub-abas: Abertura | Sangria | Despesas | Lançamentos | Fechamento -->
+        <div class="border-b border-slate-200 mb-3 flex gap-1 flex-wrap">
+          <button onclick="showCdSubTab('abertura')" class="cd-tab tab-btn active px-3 py-1.5 text-xs">🔓 Abertura</button>
+          <button onclick="showCdSubTab('sangria')" class="cd-tab tab-btn px-3 py-1.5 text-xs">💸 Sangria</button>
+          <button onclick="showCdSubTab('despesas')" class="cd-tab tab-btn px-3 py-1.5 text-xs">🧾 Despesas</button>
+          <button onclick="showCdSubTab('lancamentos')" class="cd-tab tab-btn px-3 py-1.5 text-xs">📋 Todos os lançamentos</button>
+          <button onclick="showCdSubTab('fechamento')" class="cd-tab tab-btn px-3 py-1.5 text-xs">🔒 Fechamento</button>
+        </div>
+
+        <!-- Abertura -->
+        <div id="cd-sub-abertura" class="cd-sub-content bg-white rounded-lg p-5 border border-slate-200">
+          <h4 class="font-semibold text-slate-800 mb-3">🔓 Abertura do caixa</h4>
+          <p class="text-xs text-slate-500 mb-3">Registre o valor inicial em dinheiro no caixa (troco) no início do dia.</p>
+          <div id="cd-abertura-form" class="flex flex-wrap gap-2 items-end">
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Valor inicial (R$)</label>
+              <input type="number" id="cd-abertura-valor" step="0.01" placeholder="0,00" class="text-sm border border-slate-300 rounded p-2">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Responsável</label>
+              <input type="text" id="cd-abertura-resp" placeholder="Nome" class="text-sm border border-slate-300 rounded p-2">
+            </div>
+            <button onclick="abrirCaixaDia()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">🔓 Abrir caixa</button>
+          </div>
+          <div id="cd-abertura-feita" class="hidden bg-green-50 border border-green-200 p-3 rounded text-sm text-green-900"></div>
+        </div>
+
+        <!-- Sangria -->
+        <div id="cd-sub-sangria" class="cd-sub-content hidden bg-white rounded-lg p-5 border border-slate-200">
+          <h4 class="font-semibold text-slate-800 mb-3">💸 Sangrias</h4>
+          <p class="text-xs text-slate-500 mb-3">Retirada de dinheiro do caixa. Gera comprovante para assinatura.</p>
+          <div class="flex flex-wrap gap-2 items-end mb-4">
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Valor (R$)</label>
+              <input type="number" id="cd-sangria-valor" step="0.01" placeholder="0,00" class="text-sm border border-slate-300 rounded p-2">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Motivo</label>
+              <input type="text" id="cd-sangria-motivo" placeholder="Ex: depósito banco" class="text-sm border border-slate-300 rounded p-2 w-56">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Responsável</label>
+              <input type="text" id="cd-sangria-resp" placeholder="Nome" class="text-sm border border-slate-300 rounded p-2">
+            </div>
+            <button onclick="lancarSangria()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded text-sm font-semibold">+ Sangria</button>
+          </div>
+          <div id="cd-sangrias-list" class="space-y-1"></div>
+        </div>
+
+        <!-- Despesas -->
+        <div id="cd-sub-despesas" class="cd-sub-content hidden bg-white rounded-lg p-5 border border-slate-200">
+          <h4 class="font-semibold text-slate-800 mb-3">🧾 Despesas pagas pelo caixa</h4>
+          <p class="text-xs text-slate-500 mb-3">Pequenas despesas pagas com dinheiro do caixa (papel, café, frete, etc.).</p>
+          <div class="flex flex-wrap gap-2 items-end mb-4">
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Categoria</label>
+              <select id="cd-desp-cat" class="text-sm border border-slate-300 rounded p-2">
+                <option>Material de escritório</option>
+                <option>Limpeza</option>
+                <option>Alimentação/café</option>
+                <option>Frete/correios</option>
+                <option>Manutenção</option>
+                <option>Marketing</option>
+                <option>Outros</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Descrição</label>
+              <input type="text" id="cd-desp-desc" placeholder="Ex: 1 resma A4" class="text-sm border border-slate-300 rounded p-2 w-56">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Valor (R$)</label>
+              <input type="number" id="cd-desp-valor" step="0.01" placeholder="0,00" class="text-sm border border-slate-300 rounded p-2">
+            </div>
+            <button onclick="lancarDespesa()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-semibold">+ Despesa</button>
+          </div>
+          <div id="cd-despesas-list" class="space-y-1"></div>
+        </div>
+
+        <!-- Lançamentos -->
+        <div id="cd-sub-lancamentos" class="cd-sub-content hidden bg-white rounded-lg p-5 border border-slate-200">
+          <h4 class="font-semibold text-slate-800 mb-3">📋 Todos os lançamentos do dia</h4>
+          <div id="cd-lancamentos-list"></div>
+        </div>
+
+        <!-- Fechamento -->
+        <div id="cd-sub-fechamento" class="cd-sub-content hidden bg-white rounded-lg p-5 border border-slate-200">
+          <h4 class="font-semibold text-slate-800 mb-3">🔒 Fechamento do dia</h4>
+          <div id="cd-fechamento-resumo"></div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button onclick="imprimirFechamento()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">🖨️ Imprimir resumo</button>
+            <button onclick="fecharCaixaDia()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm font-semibold">🔒 Fechar caixa</button>
+          </div>
+        </div>
+      </div><!-- fim tab dia -->
+    </section>
+
+    <!-- ===== LISTA DE ALUGUÉIS ===== -->
+    <section id="screen-alugueis" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Aluguéis / Contratos</h2>
+          <p class="text-sm text-slate-500">Histórico e acompanhamento de todos os contratos</p>
+        </div>
+        <button onclick="startNovoAluguel()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">+ Novo Aluguel</button>
+      </div>
+
+      <div class="bg-white rounded-lg p-4 mb-4 border border-slate-200 flex flex-wrap gap-3 items-center">
+        <input type="text" id="al-busca" oninput="renderAlugueis()" placeholder="🔍 Cliente, contrato, evento..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded px-3 py-2">
+        <select id="al-status" onchange="renderAlugueis()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <option value="">Todos os status</option>
+          <option>Aguardando pagamento</option>
+          <option>Reservado</option>
+          <option>Em preparo</option>
+          <option>Retirado</option>
+          <option>Devolvido</option>
+          <option>Em atraso</option>
+          <option>Cancelado</option>
+        </select>
+        <select id="al-categoria" onchange="renderAlugueis()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <option value="">Todas as categorias</option>
+        </select>
+        <select id="al-tipo-data" onchange="onChangeAlTipoData()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <option value="">Sem filtro de data</option>
+          <option value="retirada">Por data de retirada</option>
+          <option value="devolucao">Por data de devolução</option>
+          <option value="evento">Por data do evento</option>
+          <option value="criado">Por data do contrato</option>
+        </select>
+        <input type="date" id="al-data-de" oninput="renderAlugueis()" class="hidden text-sm border border-slate-300 rounded px-2 py-2" title="De">
+        <input type="date" id="al-data-ate" oninput="renderAlugueis()" class="hidden text-sm border border-slate-300 rounded px-2 py-2" title="Até">
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Contrato</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Evento</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Retirada</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Devolução</th>
+              <th class="text-right p-3 font-semibold text-slate-700">Total</th>
+              <th class="text-right p-3 font-semibold text-slate-700">Saldo</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Status</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-alugueis"></tbody>
+        </table>
+        <div id="empty-alugueis" class="hidden p-8 text-center text-slate-500">
+          Nenhum aluguel cadastrado ainda. Clique em "+ Novo Aluguel" para começar.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="screen-dashboard" class="screen p-6">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Dashboard Operacional</h2>
+          <p class="text-sm text-slate-500">Visão geral do dia · <span id="today-date"></span></p>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="bg-white rounded-lg p-4 mb-6 border border-slate-200">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-sm font-semibold text-slate-700">Período:</span>
+          <div class="flex gap-1" id="period-filters">
+            <button onclick="setPeriod('ontem')" class="period-btn px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100">Ontem</button>
+            <button onclick="setPeriod('hoje')" class="period-btn active px-3 py-1.5 text-xs border border-blue-700 bg-blue-700 text-white rounded">Hoje</button>
+            <button onclick="setPeriod('semana')" class="period-btn px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100">Semana</button>
+            <button onclick="setPeriod('mes')" class="period-btn px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100">Mês</button>
+            <button onclick="setPeriod('periodo')" class="period-btn px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100">Período</button>
+          </div>
+          <div id="period-custom" class="hidden flex gap-2 items-center">
+            <input type="date" id="period-start" class="text-xs border border-slate-300 rounded px-2 py-1">
+            <span class="text-slate-400">→</span>
+            <input type="date" id="period-end" class="text-xs border border-slate-300 rounded px-2 py-1">
+            <button onclick="applyCustomPeriod()" class="text-xs bg-blue-700 text-white px-3 py-1 rounded">Aplicar</button>
+          </div>
+          <span class="ml-4 text-sm font-semibold text-slate-700">Categoria:</span>
+          <select id="filter-category" onchange="renderDashboard()" class="text-sm border border-slate-300 rounded px-2 py-1">
+            <option value="">Todas</option>
+            <option>Vestido de Noiva</option>
+            <option>Terno para Noivo</option>
+            <option>Smoking / Traje de Gala</option>
+            <option>Terno Padrinho / Convidado</option>
+            <option>Vestido Madrinha / Convidada</option>
+            <option>Terno Infantil (Pajém)</option>
+            <option>Vestido Infantil (Dama)</option>
+            <option>Beca</option>
+            <option>Fantasia</option>
+            <option>Acessórios</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Alerta destacado -->
+      <div id="alert-box" class="hidden bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-r-lg flex items-center gap-3">
+        <span class="text-2xl">⚠️</span>
+        <div class="flex-1">
+          <p class="font-semibold text-red-800">Alerta: <span id="alert-count">0</span> trajes em atraso de devolução</p>
+          <p class="text-sm text-red-700">Acionar vendedores para contato imediato com clientes.</p>
+        </div>
+        <button onclick="showScreen('alugueis')" class="text-xs bg-red-600 text-white px-3 py-1.5 rounded">Ver detalhes</button>
+      </div>
+
+      <!-- Cards principais -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg p-4 border-l-4 border-blue-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Trajes a Sair</p>
+          <p class="text-3xl font-bold text-slate-800 mt-1" id="card-saida">0</p>
+          <p class="text-xs text-slate-500 mt-2">Retiradas previstas</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-green-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Trajes a Receber</p>
+          <p class="text-3xl font-bold text-slate-800 mt-1" id="card-receber">0</p>
+          <p class="text-xs text-slate-500 mt-2">Devoluções previstas</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-red-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Em Atraso</p>
+          <p class="text-3xl font-bold text-red-600 mt-1" id="card-atraso">0</p>
+          <p class="text-xs text-slate-500 mt-2">Devoluções vencidas</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-amber-500 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase tracking-wide">Provas da Semana</p>
+          <p class="text-3xl font-bold text-slate-800 mt-1" id="card-provas">0</p>
+          <p class="text-xs text-slate-500 mt-2">2ª e 3ª-feira</p>
+        </div>
+      </div>
+
+      <!-- Listas: Saídas e Devoluções -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white rounded-lg border border-slate-200">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-semibold text-slate-800">📤 Trajes a Sair</h3>
+            <span class="text-xs text-slate-500">Próximas retiradas</span>
+          </div>
+          <div class="divide-y divide-slate-100" id="lista-saidas"></div>
+        </div>
+        <div class="bg-white rounded-lg border border-slate-200">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-semibold text-slate-800">📥 Trajes a Receber</h3>
+            <span class="text-xs text-slate-500">Próximas devoluções</span>
+          </div>
+          <div class="divide-y divide-slate-100" id="lista-devolucoes"></div>
+        </div>
+      </div>
+
+      <!-- Gráfico de receita -->
+      <div class="bg-white rounded-lg p-4 border border-slate-200">
+        <h3 class="font-semibold text-slate-800 mb-4">📈 Receita do Período</h3>
+        <canvas id="chart-receita" height="80"></canvas>
+      </div>
+    </section>
+
+    <!-- ===== TRAJES / ESTOQUE ===== -->
+    <section id="screen-trajes" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Trajes / Estoque</h2>
+          <p class="text-sm text-slate-500">Cadastre, visualize e acompanhe os trajes da loja</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="abrirAlteracaoMassa()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded text-sm font-semibold">🔧 Alterar em massa</button>
+          <button onclick="abrirModalImport()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded text-sm font-semibold">📥 Importar planilha</button>
+          <button onclick="openModalTraje()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">+ Cadastrar Traje</button>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="bg-white rounded-lg p-4 mb-4 border border-slate-200 flex flex-wrap gap-3 items-center">
+        <input type="text" id="search-traje" oninput="renderTrajes()" placeholder="🔍 Buscar por código, descrição..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded px-3 py-2">
+        <select id="filter-traje-categoria" onchange="renderTrajes()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <option value="">Todas as categorias</option>
+        </select>
+        <select id="filter-traje-status" onchange="renderTrajes()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <option value="">Todos os status</option>
+          <option value="Disponível">Disponível</option>
+          <option value="Alugado">Alugado</option>
+          <option value="Em preparo">Em preparo</option>
+          <option value="Manutenção">Manutenção</option>
+        </select>
+      </div>
+
+      <!-- Tabela -->
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Código</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Descrição</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Categoria</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Tam.</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Cor</th>
+              <th class="text-right p-3 font-semibold text-slate-700">Aluguel</th>
+              <th class="text-right p-3 font-semibold text-slate-700">Reposição</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Status</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-trajes"></tbody>
+        </table>
+        <div id="empty-trajes" class="hidden p-8 text-center text-slate-500">
+          Nenhum traje cadastrado. Clique em "Cadastrar Traje" para começar.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HISTÓRICO ===== -->
+    <section id="screen-historico" class="screen p-6 hidden">
+      <h2 class="text-2xl font-bold text-slate-800 mb-1">Histórico de Produto</h2>
+      <p class="text-sm text-slate-500 mb-6">Acompanhe o desempenho de cada peça do estoque</p>
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 mb-4 flex gap-1">
+        <button onclick="showHistTab('produto')" class="hist-tab tab-btn active px-4 py-2 text-sm">📦 Por produto</button>
+        <button onclick="showHistTab('categoria')" class="hist-tab tab-btn px-4 py-2 text-sm">📂 Totais por categoria</button>
+        <button onclick="showHistTab('ranking')" class="hist-tab tab-btn px-4 py-2 text-sm">🏆 Ranking de produtos</button>
+      </div>
+
+      <!-- Tab: Por produto -->
+      <div id="hist-tab-produto" class="hist-tab-content">
+        <div class="bg-white rounded-lg p-4 mb-4 border border-slate-200 flex flex-wrap gap-3 items-center">
+          <label class="text-sm font-semibold text-slate-700">Categoria:</label>
+          <select id="hist-filtro-cat" onchange="renderHistoricoSelect()" class="text-sm border border-slate-300 rounded px-3 py-2">
+            <option value="">Todas</option>
+          </select>
+          <label class="text-sm font-semibold text-slate-700 ml-2">Traje:</label>
+          <select id="select-historico" onchange="renderHistorico()" class="flex-1 min-w-[250px] text-sm border border-slate-300 rounded px-3 py-2"></select>
+        </div>
+        <div id="historico-content"></div>
+      </div>
+
+      <!-- Tab: Totais por categoria -->
+      <div id="hist-tab-categoria" class="hist-tab-content hidden"></div>
+
+      <!-- Tab: Ranking -->
+      <div id="hist-tab-ranking" class="hist-tab-content hidden"></div>
+    </section>
+
+    <!-- ===== FINANCEIRO / DRE ===== -->
+    <section id="screen-financeiro" class="screen p-6 hidden">
+      <h2 class="text-2xl font-bold text-slate-800 mb-1">DRE — Demonstração do Resultado</h2>
+      <p class="text-sm text-slate-500 mb-6">Modelo padrão para empresas de serviços</p>
+
+      <div class="bg-white rounded-lg p-4 mb-4 border border-slate-200 flex gap-3 items-center flex-wrap">
+        <label class="text-sm font-semibold text-slate-700">Mês de referência:</label>
+        <select id="dre-mes" onchange="renderDRE()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <option>Janeiro/2026</option>
+          <option>Fevereiro/2026</option>
+          <option>Março/2026</option>
+          <option selected>Abril/2026</option>
+          <option>Maio/2026</option>
+        </select>
+        <button onclick="window.print()" class="ml-auto text-sm border border-slate-300 px-3 py-2 rounded hover:bg-slate-50">🖨️ Imprimir</button>
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm" id="dre-table"></table>
+      </div>
+
+      <p class="text-xs text-slate-500 mt-3">
+        💡 Modelo baseado na estrutura padrão de DRE para serviços (NBC TG 26 / Lei 6.404/76 adaptada para PMEs).
+      </p>
+    </section>
+
+    <!-- ===== FLUXO DE CAIXA ===== -->
+    <section id="screen-caixa" class="screen p-6 hidden">
+      <h2 class="text-2xl font-bold text-slate-800 mb-1">Fluxo de Caixa</h2>
+      <p class="text-sm text-slate-500 mb-6">Caixinha da loja, contas agendadas e contas pagas</p>
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 mb-4 flex gap-1">
+        <button onclick="showCaixaTab('caixinha')" class="tab-btn active px-4 py-2 text-sm">Caixinha (entradas/saídas)</button>
+        <button onclick="showCaixaTab('agendadas')" class="tab-btn px-4 py-2 text-sm">Contas Agendadas</button>
+        <button onclick="showCaixaTab('pagas')" class="tab-btn px-4 py-2 text-sm">Contas Pagas</button>
+      </div>
+
+      <!-- Caixinha -->
+      <div id="tab-caixinha" class="caixa-tab">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+            <p class="text-xs text-green-700 uppercase">Entradas do dia</p>
+            <p class="text-2xl font-bold text-green-700 mt-1" id="caixa-entradas">R$ 0,00</p>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p class="text-xs text-red-700 uppercase">Saídas do dia</p>
+            <p class="text-2xl font-bold text-red-700 mt-1" id="caixa-saidas">R$ 0,00</p>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <p class="text-xs text-blue-700 uppercase">Saldo</p>
+            <p class="text-2xl font-bold text-blue-700 mt-1" id="caixa-saldo">R$ 0,00</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg p-4 border border-slate-200 mb-4">
+          <h3 class="font-semibold text-slate-800 mb-3">Lançamento rápido</h3>
+          <div class="flex flex-wrap gap-2">
+            <select id="caixa-tipo" class="text-sm border border-slate-300 rounded px-2 py-1.5">
+              <option value="entrada">Entrada</option>
+              <option value="saida">Saída</option>
+            </select>
+            <input type="text" id="caixa-desc" placeholder="Descrição (ex: troco, café, papel A4...)" class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded px-2 py-1.5">
+            <input type="number" id="caixa-valor" placeholder="Valor R$" step="0.01" class="text-sm border border-slate-300 rounded px-2 py-1.5 w-32">
+            <button onclick="addCaixinha()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-1.5 rounded text-sm">+ Lançar</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Data/Hora</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Descrição</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Tipo</th>
+                <th class="text-right p-3 font-semibold text-slate-700">Valor</th>
+                <th class="text-center p-3 font-semibold text-slate-700"></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-caixinha"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Agendadas -->
+      <div id="tab-agendadas" class="caixa-tab hidden">
+        <div class="bg-white rounded-lg p-4 border border-slate-200 mb-4">
+          <h3 class="font-semibold text-slate-800 mb-3">Nova conta agendada</h3>
+          <div class="flex flex-wrap gap-2">
+            <select id="ag-categoria" class="text-sm border border-slate-300 rounded px-2 py-1.5">
+              <option>Fornecedor</option>
+              <option>Aluguel imóvel</option>
+              <option>Energia elétrica</option>
+              <option>Água</option>
+              <option>Internet/Telefone</option>
+              <option>Folha de pagamento</option>
+              <option>Impostos</option>
+              <option>Marketing</option>
+              <option>Manutenção</option>
+              <option>Outros</option>
+            </select>
+            <input type="text" id="ag-desc" placeholder="Descrição" class="flex-1 min-w-[180px] text-sm border border-slate-300 rounded px-2 py-1.5">
+            <input type="date" id="ag-vencimento" class="text-sm border border-slate-300 rounded px-2 py-1.5">
+            <input type="number" id="ag-valor" placeholder="Valor R$" step="0.01" class="text-sm border border-slate-300 rounded px-2 py-1.5 w-32">
+            <button onclick="addAgendada()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-1.5 rounded text-sm">+ Agendar</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Vencimento</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Categoria</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Descrição</th>
+                <th class="text-right p-3 font-semibold text-slate-700">Valor</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-agendadas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagas -->
+      <div id="tab-pagas" class="caixa-tab hidden">
+        <div class="bg-white rounded-lg border border-slate-200">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left p-3 font-semibold text-slate-700">Data Pagto</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Categoria</th>
+                <th class="text-left p-3 font-semibold text-slate-700">Descrição</th>
+                <th class="text-right p-3 font-semibold text-slate-700">Valor</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pagas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PESQUISAS · ENVIOS & RELATÓRIO ===== -->
+    <section id="screen-pesquisas-relatorio" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Pesquisas · Envios &amp; Relatório</h2>
+          <p class="text-sm text-slate-500">Disparo manual via WhatsApp Web e acompanhamento de respostas</p>
+        </div>
+      </div>
+
+      <!-- Cards de stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg p-4 border-l-4 border-amber-500 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Pendentes envio</p>
+          <p class="text-3xl font-bold text-amber-600 mt-1" id="psq-card-pendentes">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-green-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Já enviadas</p>
+          <p class="text-3xl font-bold text-green-700 mt-1" id="psq-card-enviadas">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-blue-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">Respondidas</p>
+          <p class="text-3xl font-bold text-blue-700 mt-1" id="psq-card-respondidas">0</p>
+        </div>
+        <div class="bg-white rounded-lg p-4 border-l-4 border-purple-600 shadow-sm">
+          <p class="text-xs text-slate-500 uppercase">NPS médio (0-10)</p>
+          <p class="text-3xl font-bold text-purple-700 mt-1" id="psq-card-nps">—</p>
+        </div>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 p-3 rounded mb-4 text-sm text-blue-900">
+        💡 Lista de clientes elegíveis para envio da pesquisa de satisfação. Clique em <strong>📨 Enviar</strong> para abrir o WhatsApp Web com a mensagem pronta.
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Origem</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Cliente</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Motivo / Contrato</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Quando</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Status pesquisa</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pesquisas-rel"></tbody>
+        </table>
+        <div id="empty-pesquisas-rel" class="hidden p-8 text-center text-slate-500">
+          Nenhuma pesquisa pendente. Clientes que não fecharam ou que retiraram o traje aparecerão aqui automaticamente.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PESQUISA PÓS-DEVOLUÇÃO ===== -->
+    <section id="screen-pesquisa" class="screen p-6 hidden">
+      <h2 class="text-2xl font-bold text-slate-800 mb-1">Pesquisa Pós-Devolução</h2>
+      <p class="text-sm text-slate-500 mb-6">Modelo do questionário enviado ao cliente após o evento</p>
+
+      <div class="bg-white rounded-lg p-6 border border-slate-200 max-w-3xl">
+        <div class="mb-6">
+          <h3 class="font-semibold text-slate-800 text-lg">Olá! Como foi sua experiência conosco? 💙</h3>
+          <p class="text-sm text-slate-600 mt-2">Sua opinião é muito importante. Responda abaixo e ganhe <strong>5% de desconto</strong> na sua próxima locação.</p>
+        </div>
+
+        <div class="space-y-5" id="pesquisa-form"></div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200">
+          <label class="text-sm font-semibold text-slate-700">Comentário (opcional):</label>
+          <textarea rows="3" placeholder="Conte-nos algo que possamos melhorar..." class="w-full mt-2 text-sm border border-slate-300 rounded p-2"></textarea>
+        </div>
+
+        <button class="mt-4 bg-blue-700 text-white px-6 py-2 rounded font-semibold text-sm">Enviar Pesquisa (preview)</button>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6 max-w-3xl">
+        <p class="text-sm text-blue-900"><strong>📊 Métrica derivada:</strong> A pergunta de indicação (0-10) é o NPS — Net Promoter Score. Permite acompanhar a saúde da marca ao longo do tempo (Promotores 9-10, Neutros 7-8, Detratores 0-6).</p>
+      </div>
+    </section>
+
+    <!-- ===== JURÍDICO ===== -->
+    <section id="screen-juridico" class="screen p-6 hidden">
+      <h2 class="text-2xl font-bold text-slate-800 mb-1">Cláusulas do Contrato — Análise CDC</h2>
+      <p class="text-sm text-slate-500 mb-6">Revisão à luz do Código de Defesa do Consumidor (Lei 8.078/90) com sugestões de melhoria</p>
+
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 mb-6 rounded-r-lg">
+        <p class="text-sm text-amber-900"><strong>⚠️ Aviso:</strong> Esta análise é uma referência técnica para discussão. A versão final das cláusulas deve ser validada por advogado(a) com OAB ativa antes da impressão dos contratos.</p>
+      </div>
+
+      <div class="space-y-4" id="juridico-content"></div>
+    </section>
+
+    <!-- ===== VENDEDORES ===== -->
+    <section id="screen-vendedores" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Vendedores · Equipe</h2>
+          <p class="text-sm text-slate-500">Cadastre o time da loja, define perfis de acesso e permissões</p>
+        </div>
+        <button onclick="openModalVendedor()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm font-semibold">+ Novo Vendedor</button>
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left p-3 font-semibold text-slate-700">Nome</th>
+              <th class="text-left p-3 font-semibold text-slate-700">WhatsApp</th>
+              <th class="text-left p-3 font-semibold text-slate-700">Login</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Perfil</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Status</th>
+              <th class="text-center p-3 font-semibold text-slate-700">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-vendedores"></tbody>
+        </table>
+        <div id="empty-vendedores" class="hidden p-8 text-center text-slate-500">
+          Nenhum vendedor cadastrado. Clique em "+ Novo Vendedor" para começar.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== COMISSÕES ===== -->
+    <section id="screen-comissoes" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Comissões</h2>
+          <p class="text-sm text-slate-500">Regras de comissão por faixa de faturamento + relatório por vendedor</p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 mb-4 flex gap-1">
+        <button onclick="showCmsTab('relatorio')" class="cms-tab tab-btn active px-4 py-2 text-sm">📊 Relatório do mês</button>
+        <button onclick="showCmsTab('regras')" class="cms-tab tab-btn px-4 py-2 text-sm">⚙️ Regras de comissão</button>
+      </div>
+
+      <!-- Tab: Relatório -->
+      <div id="cms-tab-relatorio" class="cms-tab-content">
+        <div class="bg-white rounded-lg p-4 border border-slate-200 mb-4 flex flex-wrap gap-3 items-center">
+          <label class="text-sm font-semibold text-slate-700">Período:</label>
+          <input type="month" id="cms-mes" oninput="renderComissoesRelatorio()" class="text-sm border border-slate-300 rounded px-3 py-2">
+          <span class="text-xs text-slate-500">Considera contratos com pagamento processado no mês selecionado</span>
+        </div>
+        <div id="cms-relatorio-content"></div>
+      </div>
+
+      <!-- Tab: Regras -->
+      <div id="cms-tab-regras" class="cms-tab-content hidden">
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded mb-4 text-sm text-blue-900">
+          💡 <strong>Como funciona:</strong> a alíquota base de comissão vem do <button onclick="showScreen('categorias')" class="underline font-semibold">cadastro da categoria</button>. Categorias marcadas como <strong>fixas</strong> mantêm o percentual sempre. Para as <strong>demais</strong>, o vendedor recebe o percentual da faixa de faturamento que atingiu no mês.
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Categorias Fixas -->
+          <div class="bg-white rounded-lg p-5 border border-slate-200">
+            <h3 class="font-semibold text-slate-800 mb-3">Categorias com comissão FIXA</h3>
+            <p class="text-xs text-slate-500 mb-3">Não aumentam por meta. O percentual vem da própria categoria.</p>
+            <div id="cms-categorias-fixas" class="space-y-2 mb-3"></div>
+            <p class="text-xs text-slate-500 mt-3">Para mudar a alíquota, vá em Categorias.</p>
+          </div>
+
+          <!-- Faixas Vendedor (não-fixas) -->
+          <div class="bg-white rounded-lg p-5 border border-slate-200">
+            <h3 class="font-semibold text-slate-800 mb-3">Faixas de faturamento mensal (vendedor)</h3>
+            <p class="text-xs text-slate-500 mb-3">Aplica nas categorias não-fixas. O vendedor entra na faixa que atingir.</p>
+            <div id="cms-faixas-vendedor" class="space-y-2 mb-3"></div>
+            <button onclick="addFaixaVendedor()" class="text-xs bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded">+ Adicionar faixa</button>
+          </div>
+
+          <!-- Faixas Gerente -->
+          <div class="bg-white rounded-lg p-5 border border-slate-200 md:col-span-2">
+            <h3 class="font-semibold text-slate-800 mb-3">Faixas do GERENTE (sobre faturamento total da loja)</h3>
+            <div id="cms-faixas-gerente" class="space-y-2 mb-3"></div>
+            <button onclick="addFaixaGerente()" class="text-xs bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded">+ Adicionar faixa</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CATEGORIAS · PARAMETRIZAÇÃO ===== -->
+    <section id="screen-categorias" class="screen p-6 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Categorias · Parametrização</h2>
+          <p class="text-sm text-slate-500">Configure prazos de bloqueio, ajustes obrigatórios e exigência de prova para cada categoria</p>
+        </div>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 p-3 rounded mb-4 text-sm text-blue-900">
+        💡 <strong>Como funciona:</strong> Os prazos antes/depois bloqueiam o traje para outras locações próximas (ex: 2 dias depois da entrega para preparação). Os ajustes aparecem como campos obrigatórios na ficha do contrato. Categorias que <strong>exigem prova</strong> geram agendamento automático na semana do evento.
+      </div>
+
+      <div id="categorias-tabela" class="bg-white rounded-lg border border-slate-200 overflow-hidden"></div>
+    </section>
+
+    <!-- ===== PENDÊNCIAS ===== -->
+    <section id="screen-pendencias" class="screen p-6 hidden">
+      <h2 class="text-2xl font-bold text-slate-800 mb-1">Pendências em Aberto</h2>
+      <p class="text-sm text-slate-500 mb-6">Itens que ainda precisam ser fechados ou detalhados</p>
+
+      <div class="bg-white rounded-lg border border-slate-200 divide-y divide-slate-100" id="pendencias-list"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL PRÉ-CADASTRO ============ -->
+<div id="modal-precad" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-blue-50">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">Novo Pré-cadastro</h3>
+        <p class="text-xs text-slate-600">Próximo código: <span id="precad-prox-codigo" class="font-mono font-bold text-blue-700">#0001</span></p>
+      </div>
+      <button onclick="closeModalPreCad()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <!-- Banner de cliente existente -->
+      <div id="pc-cliente-banner" class="hidden bg-purple-50 border-l-4 border-purple-500 p-3 rounded-r-lg">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">⭐</span>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-purple-900 text-sm" id="pc-cli-nome"></p>
+            <p class="text-xs text-purple-700" id="pc-cli-info"></p>
+            <div id="pc-cli-aniversario" class="hidden mt-1 text-xs"></div>
+            <div id="pc-cli-locacoes" class="hidden mt-2 bg-white border border-purple-200 rounded p-2"></div>
+          </div>
+          <span class="badge bg-purple-200 text-purple-900">Já cadastrado</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500">Digite o WhatsApp ou o nome — se já for cliente, os dados serão preenchidos automaticamente. Confirme com o cliente e atualize se necessário.</p>
+
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Nome completo *</label>
+        <input type="text" id="pc-nome" oninput="onPreCadNomeInput()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="Ex: Mariana Santos">
+        <div id="pc-sugestoes" class="mt-1 hidden bg-white border border-slate-200 rounded shadow-sm max-h-40 overflow-y-auto"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">WhatsApp *</label>
+          <input type="text" id="pc-whats" oninput="onPreCadWhatsInput()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="(31) 99999-0000">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">CPF *</label>
+          <input type="text" id="pc-cpf" oninput="onPreCadCPFInput(event)" maxlength="14" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="000.000.000-00">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Data do evento *</label>
+          <input type="date" id="pc-data-evento" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Tipo de traje procurado *</label>
+          <select id="pc-tipo-traje" class="w-full mt-1 text-sm border border-slate-300 rounded p-2"></select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Evento vinculado *</label>
+        <select id="pc-evento-vinc" class="w-full mt-1 text-sm border border-slate-300 rounded p-2"></select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Canal de origem *</label>
+        <select id="pc-canal" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+          <option value="">— Selecione —</option>
+          <option>Instagram</option>
+          <option>Google</option>
+          <option>Indicação dos noivos</option>
+          <option>Já era cliente</option>
+          <option>Nosso site</option>
+          <option>Outros</option>
+        </select>
+      </div>
+      <div class="bg-slate-50 p-3 rounded text-xs text-slate-600">
+        💡 Após salvar, o cliente entra na fila aguardando chamada do vendedor. O vendedor vai buscar pelo código gerado ou pelo nome.
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 flex justify-end gap-2 bg-slate-50">
+      <button onclick="closeModalPreCad()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button onclick="savePreCad()" class="px-5 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">Gerar código e salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ATENDIMENTO ============ -->
+<div id="modal-atender" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-xl w-full">
+    <div class="p-5 border-b border-slate-200 bg-blue-50">
+      <h3 class="text-lg font-bold text-slate-800">Confirmar Atendimento</h3>
+      <p class="text-xs text-slate-600">Confirme as informações com o cliente antes de iniciar</p>
+    </div>
+    <div class="p-5 space-y-4" id="atender-content"></div>
+    <div class="p-5 border-t border-slate-200 flex justify-end gap-2 bg-slate-50">
+      <button onclick="closeModalAtender()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button id="btn-iniciar-atend" onclick="iniciarAtendimento()" disabled class="px-5 py-2 text-sm bg-slate-300 text-white rounded font-semibold cursor-not-allowed">Iniciar Atendimento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL CAIXA - PAGAMENTO ============ -->
+<div id="modal-caixa-pgto" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-green-50 flex justify-between items-start">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">💵 Processar Pagamento</h3>
+        <p class="text-xs text-slate-600" id="cx-pgto-header"></p>
+      </div>
+      <button onclick="closeModalCaixa()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+
+    <div class="p-5">
+      <!-- Etapa 1: Resumo + receber pagamento -->
+      <div id="cx-etapa-pagto">
+        <h4 class="font-semibold text-slate-800 mb-3">Resumo do contrato</h4>
+        <div id="cx-resumo" class="bg-slate-50 p-4 rounded-lg text-sm space-y-2 mb-4"></div>
+
+        <div class="border-t border-slate-200 pt-4">
+          <h4 class="font-semibold text-slate-800 mb-3">Confirmar recebimento</h4>
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Forma de pagamento *</label>
+              <select id="cx-forma" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+                <option>Dinheiro</option><option>PIX</option><option>Débito</option>
+                <option>Crédito 1x</option><option>Crédito 2x</option><option>Crédito 3x</option>
+                <option>Crédito 4x</option><option>Crédito 6x</option><option>Crédito 12x</option>
+                <option>Boleto (geração manual · integração Inter pendente)</option>
+                <option>Misto</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Valor recebido (entrada) *</label>
+              <input type="number" id="cx-valor" step="0.01" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 p-3 rounded text-xs text-blue-900 mb-3">
+            💡 O saldo restante (se houver) será cobrado na retirada do traje.
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 mt-4">
+          <button onclick="closeModalCaixa()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">Cancelar</button>
+          <button onclick="confirmarPagamentoCaixa()" class="px-5 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded font-semibold">✓ Confirmar pagamento</button>
+        </div>
+      </div>
+
+      <!-- Etapa 2: Pago - Imprimir / WhatsApp -->
+      <div id="cx-etapa-finalizar" class="hidden">
+        <div class="text-center py-4">
+          <div class="text-5xl mb-3">✅</div>
+          <h4 class="text-xl font-bold text-slate-800 mb-2">Pagamento confirmado!</h4>
+          <p class="text-sm text-slate-600">Contrato pronto para impressão e envio ao cliente.</p>
+        </div>
+
+        <div class="border border-slate-300 rounded-lg p-5 my-4 bg-white" id="cx-contrato-print">
+          <!-- Conteúdo do contrato (modelo de impressão) -->
+        </div>
+
+        <div class="flex flex-wrap gap-2 justify-center mt-4">
+          <button onclick="imprimirContrato()" class="px-4 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">🖨️ Imprimir contrato</button>
+          <button onclick="enviarContratoWhats()" class="px-4 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded font-semibold">📨 Enviar via WhatsApp</button>
+          <button onclick="closeModalCaixa()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL NÃO ALUGOU ============ -->
+<div id="modal-nao-alugou" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-red-50 flex justify-between items-start">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">🚫 Atendimento sem fechamento</h3>
+        <p class="text-xs text-slate-600">Cliente: <strong id="na-cliente"></strong></p>
+      </div>
+      <button onclick="closeModalNaoAlugou()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Motivo do não fechamento *</label>
+          <select id="na-motivo" onchange="onMotivoChange()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2"></select>
+          <input type="text" id="na-motivo-outros" placeholder="Descreva o motivo..." class="w-full mt-2 text-sm border border-slate-300 rounded p-2 hidden">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Data para retorno/follow-up</label>
+          <input type="date" id="na-data-retorno" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-semibold text-slate-700">Mensagem para o cliente (WhatsApp)</label>
+          <button onclick="resetMsgNaoAlugou()" class="text-xs text-blue-700 hover:underline">↺ Restaurar texto padrão</button>
+        </div>
+        <textarea id="na-msg" rows="6" class="w-full text-sm border border-slate-300 rounded p-2 font-mono"></textarea>
+        <p class="text-xs text-slate-500 mt-1">💡 Você pode editar o texto livremente antes de enviar.</p>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 p-3 rounded text-sm text-blue-900">
+        <strong>Como funciona:</strong> ao clicar em "📨 Enviar via WhatsApp", abrimos o WhatsApp Web em uma nova aba já com o número e o texto preenchidos. Basta clicar em enviar lá. O caixa/responsável pode fazer isso na hora.
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex flex-wrap gap-2 justify-end">
+      <button onclick="closeModalNaoAlugou()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button onclick="dispararWhatsNaoAlugou()" class="px-4 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded font-semibold">📨 Enviar via WhatsApp</button>
+      <button onclick="confirmarNaoAlugou()" class="px-5 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded font-semibold">✓ Salvar e fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL CADASTRO VENDEDOR ============ -->
+<div id="modal-vendedor" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-blue-50 flex justify-between items-center">
+      <h3 class="text-lg font-bold text-slate-800" id="modal-vendedor-title">Novo Vendedor</h3>
+      <button onclick="closeModalVendedor()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <input type="hidden" id="vd-id">
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Nome completo *</label>
+        <input type="text" id="vd-nome" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="Ex: Ana Paula Silva">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">WhatsApp *</label>
+          <input type="text" id="vd-whats" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="(31) 99999-0000">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">CPF</label>
+          <input type="text" id="vd-cpf" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="000.000.000-00">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Login *</label>
+          <input type="text" id="vd-login" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="ana.paula">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Senha *</label>
+          <input type="text" id="vd-senha" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="••••">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Perfil *</label>
+          <select id="vd-perfil" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+            <option>Vendedor</option>
+            <option>Gerente</option>
+            <option>Caixa</option>
+            <option>Costura</option>
+            <option>Recepção</option>
+            <option>Administrador</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Status *</label>
+          <select id="vd-status" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Data de admissão</label>
+        <input type="date" id="vd-admissao" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Observações</label>
+        <textarea id="vd-obs" rows="2" class="w-full mt-1 text-sm border border-slate-300 rounded p-2" placeholder="Informações adicionais (opcional)"></textarea>
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <button onclick="closeModalVendedor()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button onclick="salvarVendedor()" class="px-5 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL NOVO CASAMENTO ============ -->
+<div id="modal-novo-casamento" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-purple-50">
+      <h3 class="text-lg font-bold text-slate-800">💍 Nova Lista de Evento</h3>
+      <p class="text-xs text-slate-600 mt-1">Cadastre o casamento e a lista de padrinhos/madrinhas. Ele ficará disponível para vincular no Novo Aluguel.</p>
+    </div>
+    <div class="p-5 space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Nome dos noivos *</label>
+        <input type="text" id="nc-nome" placeholder="Ex: Júlia & Marcos" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Data do casamento *</label>
+          <input type="date" id="nc-data" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">WhatsApp dos noivos</label>
+          <input type="text" id="nc-whats" placeholder="(31) 99999-0000" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+      </div>
+      <div class="border-t border-slate-200 pt-3">
+        <p class="text-xs font-semibold text-slate-700 mb-2">🎁 Condições da lista (somente loja)</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-600">Desconto p/ padrinhos (%)</label>
+            <input type="number" id="nc-desc-padrinhos" value="5" step="0.5" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Desconto p/ noivo (R$ por padrinho)</label>
+            <input type="number" id="nc-desc-noivo" value="10" step="1" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-200 pt-3">
+        <p class="text-xs font-semibold text-slate-700 mb-2">Lista inicial de pessoas (opcional — pode adicionar depois)</p>
+        <div id="nc-pessoas-lista" class="space-y-1 mb-2"></div>
+        <div class="flex gap-2">
+          <input type="text" id="nc-add-nome" placeholder="Nome" class="flex-1 text-xs border border-slate-300 rounded px-2 py-1.5">
+          <select id="nc-add-papel" class="text-xs border border-slate-300 rounded px-2 py-1.5">
+            <option>Padrinho</option><option>Madrinha</option>
+            <option>Pajém</option><option>Dama</option><option>Convidado</option>
+          </select>
+          <button onclick="ncAdicionarPessoa()" class="bg-purple-700 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-xs font-semibold">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <button onclick="closeModalNovoCasamento()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button onclick="salvarNovoCasamento()" class="px-5 py-2 text-sm bg-purple-700 hover:bg-purple-800 text-white rounded font-semibold">💾 Salvar Lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ASSOCIAR À LISTA DO EVENTO ============ -->
+<div id="modal-lista-evento" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-purple-50">
+      <h3 class="text-lg font-bold text-slate-800">👥 Associar cliente à lista do evento</h3>
+      <p class="text-xs text-slate-600 mt-1" id="lista-ev-header"></p>
+    </div>
+    <div class="p-5">
+      <p class="text-sm text-slate-700 mb-3">Selecione o nome desta pessoa na lista de padrinhos/madrinhas:</p>
+      <div id="lista-ev-pessoas" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <div class="border-t border-slate-200 pt-3 mt-4">
+        <p class="text-xs font-semibold text-slate-700 mb-2">Não encontrou na lista? Adicionar à lista:</p>
+        <div class="flex gap-2">
+          <input type="text" id="lista-ev-novo-nome" placeholder="Nome completo" class="flex-1 text-sm border border-slate-300 rounded px-2 py-1.5">
+          <select id="lista-ev-novo-papel" class="text-sm border border-slate-300 rounded px-2 py-1.5">
+            <option>Padrinho</option><option>Madrinha</option>
+            <option>Pajém</option><option>Dama</option><option>Convidado</option>
+          </select>
+          <button onclick="adicionarPessoaLista()" class="bg-purple-700 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-sm font-semibold">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-between gap-2">
+      <button onclick="pularAssociacaoLista()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Pular (não associar)</button>
+      <button onclick="closeModalListaEvento()" class="px-5 py-2 text-sm bg-purple-700 hover:bg-purple-800 text-white rounded font-semibold">Concluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL RETIRADA ============ -->
+<div id="modal-retirada" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-blue-50 flex justify-between items-start">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">📤 Retirada do Traje</h3>
+        <p class="text-xs text-slate-600" id="ret-header"></p>
+      </div>
+      <button onclick="closeModalRetirada()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+
+    <!-- Stepper -->
+    <div class="px-5 pt-4">
+      <div class="flex items-center bg-slate-50 p-3 rounded-lg">
+        <div id="ret-step-1" class="step-pill active flex-1 text-center text-xs font-semibold py-1">1. Conferência</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="ret-step-2" class="step-pill flex-1 text-center text-xs font-semibold py-1">2. Experimentação</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="ret-step-3" class="step-pill flex-1 text-center text-xs font-semibold py-1">3. Pagamento saldo</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="ret-step-4" class="step-pill flex-1 text-center text-xs font-semibold py-1">4. Termo</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="ret-step-5" class="step-pill flex-1 text-center text-xs font-semibold py-1">5. Confirmação</div>
+      </div>
+    </div>
+
+    <div class="p-5">
+      <!-- Passo 1: Conferência -->
+      <div id="ret-passo-1" class="ret-passo">
+        <h4 class="font-semibold text-slate-800 mb-3">Conferência das peças</h4>
+        <p class="text-xs text-slate-500 mb-3">Vendedor e cliente conferem cada item fisicamente. Marque cada peça conforme separar.</p>
+        <div id="ret-itens" class="space-y-2 mb-3"></div>
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded text-sm flex justify-between">
+          <span class="font-semibold text-blue-900">Total de peças saindo:</span>
+          <span class="font-bold text-blue-900" id="ret-total-pecas">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Passo 2: Experimentação -->
+      <div id="ret-passo-2" class="ret-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Experimentação</h4>
+        <p class="text-xs text-slate-500 mb-3">Conforme Cláusula 1 do contrato.</p>
+        <div class="space-y-2">
+          <label class="flex items-start gap-2 p-3 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="ret-experimentacao" value="experimentou" class="mt-1">
+            <div>
+              <p class="font-semibold text-sm">✅ Cliente experimentou na loja e aprovou os ajustes</p>
+              <p class="text-xs text-slate-500">Recomendado. Garante que a peça está perfeita antes de sair.</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-2 p-3 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="ret-experimentacao" value="nao_experimentou" class="mt-1">
+            <div>
+              <p class="font-semibold text-sm">⚠️ Cliente optou por não experimentar agora</p>
+              <p class="text-xs text-slate-500">Compromete-se a fazer em casa imediatamente e retornar em até 24h se houver problema.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Passo 3: Pagamento do saldo -->
+      <div id="ret-passo-3" class="ret-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Pagamento do saldo</h4>
+        <div class="bg-slate-50 p-4 rounded-lg mb-4 grid grid-cols-2 gap-2 text-sm">
+          <div class="text-slate-600">Total do contrato:</div><div class="text-right font-mono" id="ret-pg-total"></div>
+          <div class="text-slate-600">Já pago (entrada):</div><div class="text-right font-mono text-green-700" id="ret-pg-pago"></div>
+          <div class="text-slate-600 font-semibold">Saldo pendente:</div><div class="text-right font-bold text-amber-700 text-lg" id="ret-pg-saldo"></div>
+        </div>
+        <div id="ret-pg-form">
+          <label class="text-xs font-semibold text-slate-700">Forma de pagamento do saldo</label>
+          <select id="ret-pg-forma" class="w-full mt-1 text-sm border border-slate-300 rounded p-2 mb-3">
+            <option>Dinheiro</option><option>PIX</option><option>Débito</option>
+            <option>Crédito 1x</option><option>Crédito 2x</option><option>Crédito 3x</option>
+            <option>Crédito 4x</option><option>Crédito 6x</option><option>Crédito 12x</option>
+            <option>Boleto (geração manual · integração Inter pendente)</option>
+          </select>
+          <button onclick="confirmarPagamentoSaldo()" id="ret-btn-pagar" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded font-semibold text-sm">✓ Confirmar pagamento do saldo</button>
+        </div>
+        <div id="ret-pg-ok" class="hidden bg-green-50 border border-green-200 p-3 rounded text-sm text-green-900">
+          ✓ Saldo pago. Pode prosseguir para a próxima etapa.
+        </div>
+      </div>
+
+      <!-- Passo 4: Termo -->
+      <div id="ret-passo-4" class="ret-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Termo de Retirada · pronto para impressão</h4>
+
+        <div id="ret-termo-print" class="bg-white border-2 border-slate-300 p-5 rounded text-xs text-slate-800 mb-3 max-h-96 overflow-y-auto">
+          <!-- Conteúdo gerado dinamicamente -->
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button onclick="imprimirTermoRetirada()" class="px-3 py-1.5 text-xs bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">🖨️ Imprimir (impressora não-fiscal)</button>
+        </div>
+
+        <label class="flex items-start gap-2 p-3 border-2 border-blue-200 rounded bg-blue-50 cursor-pointer">
+          <input type="checkbox" id="ret-aceito-termo" class="mt-1">
+          <span class="text-sm font-semibold text-blue-900">Cliente leu e assinou o termo (físico). Pode prosseguir.</span>
+        </label>
+      </div>
+
+      <!-- Passo 5: Confirmação -->
+      <div id="ret-passo-5" class="ret-passo hidden">
+        <div class="text-center py-6">
+          <div class="text-6xl mb-3">✅</div>
+          <h4 class="text-xl font-bold text-slate-800 mb-2">Retirada concluída!</h4>
+          <p class="text-sm text-slate-600 mb-4">Tudo em ordem. Os trajes foram entregues ao cliente.</p>
+          <div class="bg-slate-50 p-4 rounded-lg text-sm space-y-2 text-left max-w-md mx-auto">
+            <div class="flex justify-between"><span class="text-slate-600">Status do contrato:</span><span class="badge bg-blue-100 text-blue-800">Retirado</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Lembrete de devolução:</span><span class="font-semibold text-slate-800" id="ret-fim-lembrete"></span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Mensagem WhatsApp:</span><span class="text-green-700">📨 Disparada</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-between">
+      <button id="ret-btn-voltar" onclick="retVoltar()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white hidden">← Voltar</button>
+      <div class="flex-1"></div>
+      <button id="ret-btn-cancelar" onclick="closeModalRetirada()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white mr-2">Cancelar</button>
+      <button id="ret-btn-avancar" onclick="retAvancar()" class="px-5 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL DEVOLUÇÃO ============ -->
+<div id="modal-devolucao" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-green-50 flex justify-between items-start">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">📥 Devolução do Traje</h3>
+        <p class="text-xs text-slate-600" id="dev-header"></p>
+      </div>
+      <button onclick="closeModalDevolucao()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+
+    <!-- Stepper -->
+    <div class="px-5 pt-4">
+      <div class="flex items-center bg-slate-50 p-3 rounded-lg">
+        <div id="dev-step-1" class="step-pill active flex-1 text-center text-xs font-semibold py-1">1. Identif.</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="dev-step-2" class="step-pill flex-1 text-center text-xs font-semibold py-1">2. Conferência</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="dev-step-3" class="step-pill flex-1 text-center text-xs font-semibold py-1">3. Resumo financ.</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="dev-step-4" class="step-pill flex-1 text-center text-xs font-semibold py-1">4. Confirmar</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="dev-step-5" class="step-pill flex-1 text-center text-xs font-semibold py-1">5. Comprovante</div>
+        <div class="text-slate-300 px-1">→</div>
+        <div id="dev-step-6" class="step-pill flex-1 text-center text-xs font-semibold py-1">6. Pesquisa</div>
+      </div>
+    </div>
+
+    <div class="p-5">
+      <!-- Passo 1: Identificação -->
+      <div id="dev-passo-1" class="dev-passo">
+        <h4 class="font-semibold text-slate-800 mb-3">Identificação do contrato</h4>
+        <div id="dev-info" class="bg-slate-50 p-4 rounded-lg space-y-2 text-sm"></div>
+        <div id="dev-status-prazo" class="mt-3 p-3 rounded text-sm font-semibold"></div>
+      </div>
+
+      <!-- Passo 2: Conferência item a item -->
+      <div id="dev-passo-2" class="dev-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Conferência dos itens</h4>
+        <p class="text-xs text-slate-500 mb-3">Para cada peça, marque o resultado da conferência:</p>
+        <div id="dev-itens" class="space-y-2"></div>
+      </div>
+
+      <!-- Passo 3: Resumo financeiro -->
+      <div id="dev-passo-3" class="dev-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Resumo financeiro</h4>
+        <div id="dev-resumo-financeiro" class="space-y-2 text-sm"></div>
+        <div id="dev-cobranca-area" class="hidden mt-4 bg-amber-50 border border-amber-200 p-3 rounded">
+          <p class="text-sm font-semibold text-amber-900 mb-2">⚠️ Há valores a cobrar. Senha do gerente é necessária.</p>
+          <input type="password" id="dev-senha-gerente" placeholder="Senha do gerente (mock: '1234')" class="w-full text-sm border border-amber-300 rounded p-2">
+        </div>
+      </div>
+
+      <!-- Passo 4: Confirmação -->
+      <div id="dev-passo-4" class="dev-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Confirmar devolução</h4>
+        <div id="dev-acoes-confirma" class="space-y-2 text-sm"></div>
+      </div>
+
+      <!-- Passo 5: Comprovante -->
+      <div id="dev-passo-5" class="dev-passo hidden">
+        <h4 class="font-semibold text-slate-800 mb-3">Comprovante de devolução</h4>
+        <div id="dev-comprovante" class="bg-slate-50 border border-slate-200 p-5 rounded-lg font-mono text-xs"></div>
+        <div class="mt-3 flex gap-2">
+          <button class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded text-sm">📨 Enviar via WhatsApp</button>
+          <button onclick="window.print()" class="flex-1 border border-slate-300 py-2 rounded text-sm hover:bg-white">🖨️ Imprimir</button>
+        </div>
+      </div>
+
+      <!-- Passo 6: Pesquisa -->
+      <div id="dev-passo-6" class="dev-passo hidden">
+        <div class="text-center py-6">
+          <div class="text-6xl mb-3">📨</div>
+          <h4 class="text-xl font-bold text-slate-800 mb-2">Pesquisa enviada!</h4>
+          <p class="text-sm text-slate-600 mb-4">Pesquisa de satisfação foi disparada via WhatsApp para o cliente, com cupom de <strong>5% de desconto</strong> na próxima locação.</p>
+          <div class="bg-blue-50 border border-blue-200 p-4 rounded text-sm text-blue-900 max-w-md mx-auto">
+            ℹ️ Quando o cliente responder, o desconto será automaticamente registrado no cadastro e estará ativo na próxima ficha de aluguel.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-between">
+      <button id="dev-btn-voltar" onclick="devVoltar()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white hidden">← Voltar</button>
+      <div class="flex-1"></div>
+      <button id="dev-btn-cancelar" onclick="closeModalDevolucao()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white mr-2">Cancelar</button>
+      <button id="dev-btn-avancar" onclick="devAvancar()" class="px-5 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL AVARIA ============ -->
+<div id="modal-avaria" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4" style="z-index:60">
+  <div class="bg-white rounded-lg max-w-md w-full">
+    <div class="p-4 border-b border-slate-200 bg-amber-50 flex justify-between items-center">
+      <h3 class="font-bold text-slate-800">⚠️ Registrar Avaria</h3>
+      <button onclick="closeModalAvaria()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-4 space-y-3 text-sm">
+      <p class="text-xs text-slate-500">Item: <span id="av-item-info" class="font-semibold text-slate-800"></span></p>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Tipo</label>
+        <select id="av-tipo" class="w-full mt-1 border border-slate-300 rounded p-2">
+          <option value="leve">Avaria leve (mancha, costura, ajuste pequeno)</option>
+          <option value="grave">Avaria grave (rasgo, perda, dano irreparável)</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Descrição</label>
+        <textarea id="av-desc" rows="3" class="w-full mt-1 border border-slate-300 rounded p-2" placeholder="Descreva a avaria..."></textarea>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Foto (opcional)</label>
+        <div class="mt-1 border-2 border-dashed border-slate-300 rounded p-4 text-center text-xs text-slate-500 cursor-pointer hover:border-blue-400">
+          📷 Clique para anexar foto (mock — será integrado depois)
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Cobrança</label>
+        <div class="space-y-1 mt-1">
+          <label class="flex gap-2"><input type="radio" name="av-cobranca" value="cobrar" checked> <span>Cobrar valor de reposição (R$ <span id="av-valor-rep">0</span>)</span></label>
+          <label class="flex gap-2"><input type="radio" name="av-cobranca" value="parcial"> <span>Cobrar valor parcial: R$ <input type="number" step="0.01" id="av-valor-parcial" class="border rounded px-1 w-20"></span></label>
+          <label class="flex gap-2"><input type="radio" name="av-cobranca" value="sem"> <span>Registrar sem cobrar (fica no histórico)</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <button onclick="closeModalAvaria()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button onclick="salvarAvaria()" class="px-4 py-2 text-sm bg-amber-600 hover:bg-amber-700 text-white rounded font-semibold">Salvar avaria</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL CADASTRO TRAJE ============ -->
+<div id="modal-traje" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+      <h3 class="text-lg font-bold text-slate-800" id="modal-title">Cadastrar Traje</h3>
+      <button onclick="closeModalTraje()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <input type="hidden" id="form-id">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Código</label>
+          <input type="text" id="form-codigo" placeholder="Ex: VN-001" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Categoria *</label>
+          <select id="form-categoria" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+            <option>Vestido de Noiva</option>
+            <option>Terno para Noivo</option>
+            <option>Smoking / Traje de Gala</option>
+            <option>Terno Padrinho / Convidado</option>
+            <option>Vestido Madrinha / Convidada</option>
+            <option>Terno Infantil (Pajém)</option>
+            <option>Vestido Infantil (Dama)</option>
+            <option>Beca</option>
+            <option>Fantasia</option>
+            <option>Acessórios</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Descrição *</label>
+        <input type="text" id="form-descricao" placeholder="Ex: Vestido sereia bordado off-white" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Tamanho</label>
+          <input type="text" id="form-tamanho" placeholder="Ex: M, 42, P/M..." class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Cor</label>
+          <input type="text" id="form-cor" placeholder="Ex: Off-white" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Status</label>
+          <select id="form-status" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+            <option>Disponível</option>
+            <option>Alugado</option>
+            <option>Em preparo</option>
+            <option>Manutenção</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Valor de Compra (R$)</label>
+          <input type="number" step="0.01" id="form-compra" placeholder="0,00" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Valor do Aluguel (R$)</label>
+          <input type="number" step="0.01" id="form-aluguel" placeholder="0,00" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Valor de Reposição (R$)</label>
+          <input type="number" step="0.01" id="form-reposicao" placeholder="0,00" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Fornecedor</label>
+          <input type="text" id="form-fornecedor" placeholder="Nome do fornecedor" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Data da compra</label>
+          <input type="date" id="form-data-compra" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Observações</label>
+        <textarea id="form-obs" rows="2" class="w-full mt-1 text-sm border border-slate-300 rounded p-2"></textarea>
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 flex justify-end gap-2">
+      <button onclick="closeModalTraje()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-slate-50">Cancelar</button>
+      <button onclick="saveTraje()" class="px-4 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">Salvar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ MODAL CANCELAMENTO ============ -->
+<div id="modal-cancelamento" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-red-50 flex justify-between items-start">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">🚫 Cancelar Contrato</h3>
+        <p class="text-xs text-slate-600 mt-1" id="canc-header"></p>
+      </div>
+      <button onclick="closeModalCancelamento()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <div id="canc-info" class="bg-slate-50 p-3 rounded text-sm space-y-1"></div>
+      <div id="canc-regra" class="bg-amber-50 border border-amber-300 p-4 rounded"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Motivo *</label>
+          <select id="canc-motivo" class="w-full mt-1 text-sm border border-slate-300 rounded p-2"></select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Forma de devolução</label>
+          <select id="canc-forma" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+            <option value="dinheiro">Dinheiro/PIX (sai do caixa)</option>
+            <option value="credito">Crédito em loja (12 meses)</option>
+            <option value="estorno">Estorno cartão</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Descreva (se "Outros")</label>
+        <input type="text" id="canc-motivo-outro" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+      </div>
+      <div class="bg-red-50 border border-red-200 rounded p-3">
+        <label class="text-xs font-semibold text-red-900">🔒 Senha do gerente *</label>
+        <input type="password" id="canc-senha" placeholder="Mock: 1234" class="w-full mt-1 text-sm border border-red-300 rounded p-2">
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <button onclick="closeModalCancelamento()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Voltar</button>
+      <button onclick="confirmarCancelamento()" class="px-5 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded font-semibold">🚫 Confirmar Cancelamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ALTERAÇÃO PÓS-PAGAMENTO ============ -->
+<div id="modal-alteracao" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-amber-50 flex justify-between items-start">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">✏️ Alterar Contrato (pós-pagamento)</h3>
+        <p class="text-xs text-slate-600 mt-1" id="alt-header"></p>
+      </div>
+      <button onclick="closeModalAlteracao()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-slate-700">O que alterar?</label>
+        <select id="alt-tipo" onchange="onChangeAltTipo()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+          <option value="data">📅 Datas (retirada/devolução)</option>
+          <option value="valor">💰 Valor total</option>
+          <option value="item-adicionar">➕ Adicionar traje</option>
+          <option value="item-remover">➖ Remover traje</option>
+        </select>
+      </div>
+      <div id="alt-campos" class="bg-slate-50 p-3 rounded"></div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Motivo da alteração *</label>
+        <input type="text" id="alt-motivo" placeholder="Ex: cliente solicitou mudança de data" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded p-3">
+        <label class="text-xs font-semibold text-amber-900">🔒 Senha do gerente *</label>
+        <input type="password" id="alt-senha" placeholder="Mock: 1234" class="w-full mt-1 text-sm border border-amber-300 rounded p-2">
+      </div>
+      <div class="border-t border-slate-200 pt-3">
+        <p class="text-xs font-semibold text-slate-700 mb-2">📋 Histórico de alterações deste contrato</p>
+        <div id="alt-historico" class="max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <button onclick="closeModalAlteracao()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button onclick="aplicarAlteracaoContrato()" class="px-5 py-2 text-sm bg-amber-600 hover:bg-amber-700 text-white rounded font-semibold">✏️ Aplicar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL IMPORTAÇÃO TRAJES ============ -->
+<div id="modal-import" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-200 bg-blue-50 flex justify-between items-center">
+      <h3 class="text-lg font-bold text-slate-800">📥 Importar Trajes em Massa</h3>
+      <button onclick="closeModalImport()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="bg-blue-50 border border-blue-200 p-3 rounded text-xs text-blue-900">
+        <p class="mb-2">📝 <strong>Como usar:</strong></p>
+        <ol class="list-decimal list-inside space-y-1">
+          <li>Baixe o modelo CSV abaixo</li>
+          <li>Preencha no Excel/Google Sheets (mantenha o cabeçalho)</li>
+          <li>Salve como CSV (delimitador vírgula, codificação UTF-8)</li>
+          <li>Carregue o arquivo aqui ou cole o conteúdo</li>
+        </ol>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="baixarModeloCSV()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded text-sm font-semibold">📄 Baixar modelo CSV</button>
+        <button onclick="abrirModeloGoogleSheets()" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded text-sm font-semibold">📊 Abrir Google Sheets em branco</button>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Carregar arquivo CSV</label>
+        <input type="file" id="imp-arquivo" accept=".csv,.txt" oninput="lerArquivoCSV()" class="w-full mt-1 text-sm border border-slate-300 rounded p-2">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">...ou cole o conteúdo CSV aqui</label>
+        <textarea id="imp-cola" rows="6" oninput="parsearCSV()" placeholder="codigo,categoria,descricao,tamanho,cor,compra,aluguel,reposicao,obs&#10;VN-001,Vestido de Noiva,Vestido princesa,M,Branco,5000,1800,7000," class="w-full mt-1 text-xs font-mono border border-slate-300 rounded p-2"></textarea>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">📋 Preview da importação</label>
+        <div id="imp-preview" class="mt-1 bg-slate-50 border border-slate-200 rounded p-3 max-h-72 overflow-y-auto"></div>
+      </div>
+    </div>
+    <div class="p-5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <button onclick="closeModalImport()" class="px-4 py-2 text-sm border border-slate-300 rounded hover:bg-white">Cancelar</button>
+      <button id="imp-btn-confirmar" onclick="confirmarImport()" class="hidden px-5 py-2 text-sm bg-blue-700 hover:bg-blue-800 text-white rounded font-semibold">📥 Confirmar Importação</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TELA AUDITORIA ===== -->
+<section id="screen-auditoria" class="screen p-6 hidden">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800">🔍 Auditoria · Logs do Sistema</h2>
+      <p class="text-sm text-slate-500">Registro de todas as ações importantes (quem, quando, o quê)</p>
+    </div>
+  </div>
+  <div id="auditoria-content"></div>
+</section>
+
+<!-- ===== TELA INTER CONFIG ===== -->
+<section id="screen-inter-config" class="screen p-6 hidden">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800">🏦 Banco Inter · Boletos</h2>
+      <p class="text-sm text-slate-500">Configuração da integração e roteiro de implementação</p>
+    </div>
+  </div>
+  <div id="inter-config-content"></div>
+</section>
+
+<script src="assets/js/01-state.js?v=5"></script>
+<script src="assets/js/02-cadastros-comissoes.js?v=5"></script>
+<script src="assets/js/03-conteudo.js?v=5"></script>
+<script src="assets/js/04-aluguel.js?v=5"></script>
+<script src="assets/js/05-recepcao-caixa.js?v=5"></script>
+<script src="assets/js/06-operacional.js?v=5"></script>
+<script src="assets/js/07-extensoes.js?v=5"></script>
+<script src="assets/js/08-auditoria.js?v=5"></script>
+</body>
+</html>
